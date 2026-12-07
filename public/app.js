@@ -219,7 +219,8 @@ function face(m, cls = "face") {
    Added once, by Mom's account. If she deletes one later, it stays deleted. */
 let seeding = false;
 async function maybeSeed() {
-  if (seeding || !loaded || !whoLoaded || !isBoss()) return;
+  /* Mom's account adds them; during the test phase Irene's account may too (the database rules decide) */
+  if (seeding || !loaded || !whoLoaded || !(isBoss() || ["carolyngitsis@gmail.com", "irenegitsis@gmail.com"].includes(myEmail))) return;
   seeding = true;
   try {
     const done = await getDoc(doc(db, "settings", "seed"));
