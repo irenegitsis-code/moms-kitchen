@@ -217,19 +217,30 @@ function face(m, cls = "face") {
 
 /* ---------- Mom's paper recipes that come with the app (typed in once, seed.json) ----------
    Added once, by Mom's account. If she deletes one later, it stays deleted. */
-let seeding = false;
+let seeding = false, seedRecipes = [], seedFixes = [], seedDone = [], seedLoaded = false, dbRecipes = [];
+/* Until Mom has opened the app once, everyone sees her paper recipes straight from seed.json (read-only) */
+function rebuildRecipes() {
+  const virt = seedRecipes.filter(r => !seedDone.includes(r.id) && !dbRecipes.some(x => x.id === r.id)).map((r, i) => ({
+    id: r.id, title: r.title, category: r.category || "Other", time: r.time || "", servings: r.servings || "", ingredients: arr(r.ingredients), steps: arr(r.steps), notes: r.notes || "", story: "", url: "", image: "",
+    source: "paper", pages: arr(r.pages), lovedBy: [], occasions: [], fav: false, addedBy: "Mama", created: Date.now() - 86400000 - (r.order || i) * 60000, _virtual: true
+  }));
+  recipes = [...dbRecipes, ...virt];
+}
+fetch("seed.json").then(r => r.json()).then(d => {
+  seedRecipes = (Array.isArray(d.recipes) ? d.recipes : []).filter(r => r && r.id);
+  seedFixes = Array.isArray(d.fixes) ? d.fixes : [];
+  rebuildRecipes(); renderShell(); refresh(); maybeSeed();
+}).catch(() => { });
 async function maybeSeed() {
-  /* Mom's account adds them; during the test phase Irene's account may too (the database rules decide) */
-  if (seeding || !loaded || !whoLoaded || !(isBoss() || ["carolyngitsis@gmail.com", "irenegitsis@gmail.com"].includes(myEmail))) return;
+  if (seeding || !loaded || !whoLoaded || !seedLoaded || !isBoss()) return;
   seeding = true;
   try {
-    const done = await getDoc(doc(db, "settings", "seed"));
-    const have = done.exists() ? arr(done.data().done) : [];
-    const data = await (await fetch("seed.json?v=" + Date.now())).json();
-    const todo = (Array.isArray(data.recipes) ? data.recipes : []).filter(r => r && r.id).filter(r => !have.includes(r.id) && !recipes.some(x => x.id === r.id));
+    const have = seedDone;
+    const data = { recipes: seedRecipes, fixes: seedFixes };
+    const todo = data.recipes.filter(r => !have.includes(r.id) && !dbRecipes.some(x => x.id === r.id));
     /* small corrections to recipes that were already added; only if Mom hasn't changed that field herself */
     for (const f of Array.isArray(data.fixes) ? data.fixes : []) {
-      const r = recipes.find(x => x.id === f.id);
+      const r = dbRecipes.find(x => x.id === f.id);
       if (r && r[f.field] === f.from) await updateDoc(doc(db, "recipes", f.id), { [f.field]: f.to }).catch(() => { });
     }
     if (!todo.length) return;
@@ -269,9 +280,9 @@ function denied() {
 
 /* ---------- data ---------- */
 function start() {
-  loaded = false; familyLoaded = false; whoAsked = false; whoLoaded = false; whoMap = {}; render();
+  loaded = false; familyLoaded = false; whoAsked = false; whoLoaded = false; seedLoaded = false; whoMap = {}; render();
   unsubs.push(onSnapshot(collection(db, "recipes"), s => {
-    recipes = s.docs.map(d => ({ ...d.data(), id: d.id })); loaded = true; renderShell(); refresh(); maybeSeed();
+    dbRecipes = s.docs.map(d => ({ ...d.data(), id: d.id })); rebuildRecipes(); loaded = true; renderShell(); refresh(); maybeSeed();
   }, e => { if (e.code === "permission-denied") denied(); else toast("Can't reach the recipes right now."); }));
   unsubs.push(onSnapshot(collection(db, "comments"), s => {
     comments = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => (a.created || 0) - (b.created || 0)); if (["recipe", "lately"].includes(route().name)) render();
@@ -284,6 +295,9 @@ function start() {
     whoLoaded = !(s.metadata && s.metadata.fromCache) || whoLoaded;
     syncSurprise(); renderShell(); refresh(); maybeAskWho(); maybeSeed();
   }, () => { }));
+  unsubs.push(onSnapshot(doc(db, "settings", "seed"), s => {
+    seedDone = s.exists() ? arr(s.data().done) : []; seedLoaded = true; rebuildRecipes(); renderShell(); refresh(); maybeSeed();
+  }, () => { seedLoaded = true; }));
   unsubs.push(onSnapshot(doc(db, "settings", "family"), s => {
     if (s.exists()) {
       const v = s.data();
@@ -589,8 +603,9 @@ function viewRecipe({ id }) {
     <form class="row" id="cform"><input id="cIn" placeholder="${me() ? "Write a comment…" : "Tell us who you are to comment"}" aria-label="Write a comment" maxlength="500" style="flex:1 1 200px;min-height:50px;border-radius:999px;border:2px solid var(--line);padding:0 18px;font-size:16px;background:#fff"><button class="btn olive" type="submit">Send</button></form>
       </div></div>`;
   const ref = doc(db, "recipes", r.id);
-  $("#fav").onclick = () => updateDoc(ref, { fav: !r.fav }).catch(() => toast("Couldn't save."));
-  $("#lovers").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; const n = b.dataset.who; const next = lovers.includes(n) ? lovers.filter(x => x !== n) : [...lovers, n]; b.setAttribute("aria-pressed", String(!lovers.includes(n))); updateDoc(ref, { lovedBy: next }).catch(() => toast("Couldn't save.")); };
+  const waitMom = () => toast("This works as soon as Mom has opened the app once ♡");
+  $("#fav").onclick = () => r._virtual ? waitMom() : updateDoc(ref, { fav: !r.fav }).catch(() => toast("Couldn't save."));
+  $("#lovers").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; if (r._virtual) return waitMom(); const n = b.dataset.who; const next = lovers.includes(n) ? lovers.filter(x => x !== n) : [...lovers, n]; b.setAttribute("aria-pressed", String(!lovers.includes(n))); updateDoc(ref, { lovedBy: next }).catch(() => toast("Couldn't save.")); };
   $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { recipeTab = b.dataset.tab; render(); });
   const il = $("#ings"); if (il) il.onclick = e => { const li = e.target.closest("li"); if (!li) return; const k = r.id + ":" + li.dataset.k; ticked.has(k) ? ticked.delete(k) : ticked.add(k); li.classList.toggle("done"); };
   $("#view").querySelectorAll("[data-big]").forEach(b => b.onclick = async () => { const src = await loadImg(b.dataset.big); if (!okSrc(src)) return; open(`<img class="big-img" alt="Original recipe page" src="${src}"><div class="row" style="margin-top:14px;justify-content:center"><button class="btn" type="button" id="bx">Close</button></div>`); $("#bx").onclick = close; });
@@ -1115,10 +1130,10 @@ function viewFamily() {
     toast("Saved"); renderShell(); render();
   };
   if ($("#startFresh")) $("#startFresh").onclick = async () => {
-    if (!(await ask("Start fresh?", `This deletes ${recipes.filter(r => !String(r.id).startsWith("seed")).length} test recipes, ${comments.length} comments and ${cooked.length} “I cooked it!” posts for everyone. Mom's paper recipes that came with the app, birthdays, profile pictures and family photos stay. This can't be undone.`, "Delete everything"))) return;
+    if (!(await ask("Start fresh?", `This deletes ${dbRecipes.filter(r => !String(r.id).startsWith("seed")).length} test recipes, ${comments.length} comments and ${cooked.length} “I cooked it!” posts for everyone. Mom's paper recipes that came with the app, birthdays, profile pictures and family photos stay. This can't be undone.`, "Delete everything"))) return;
     busy("Cleaning up…");
     try {
-      const del = recipes.filter(r => !String(r.id).startsWith("seed"));
+      const del = dbRecipes.filter(r => !String(r.id).startsWith("seed"));
       const imgs = [...del.flatMap(r => arr(r.pages)), ...cooked.map(c => c.photo)].filter(id => id && !isB(id));
       const jobs = [...del.map(r => deleteDoc(doc(db, "recipes", r.id))), ...comments.map(c => deleteDoc(doc(db, "comments", c.id))), ...cooked.map(c => deleteDoc(doc(db, "cooked", c.id))), ...imgs.map(id => deleteDoc(doc(db, "images", id)))];
       for (let i = 0; i < jobs.length; i += 20) await Promise.allSettled(jobs.slice(i, i + 20));
