@@ -282,7 +282,7 @@ function denied() {
 function start() {
   loaded = false; familyLoaded = false; whoAsked = false; whoLoaded = false; seedLoaded = false; whoMap = {}; render();
   unsubs.push(onSnapshot(collection(db, "recipes"), s => {
-    dbRecipes = s.docs.map(d => ({ ...d.data(), id: d.id })); rebuildRecipes(); loaded = true; renderShell(); refresh(); maybeSeed();
+    dbRecipes = s.docs.map(d => ({ ...d.data(), id: d.id })); rebuildRecipes(); loaded = true; syncLoves(); renderShell(); refresh(); maybeSeed();
   }, e => { if (e.code === "permission-denied") denied(); else toast("Can't reach the recipes right now."); }));
   unsubs.push(onSnapshot(collection(db, "comments"), s => {
     comments = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => (a.created || 0) - (b.created || 0)); if (["recipe", "lately"].includes(route().name)) render();
@@ -364,13 +364,19 @@ function syncFavs() {
   if (k === favKey) return;
   favKey = k; if (favUnsub) { favUnsub(); favUnsub = null; } myFavs = [];
   if (!k) return;
-  favUnsub = onSnapshot(doc(db, "settings", k), s => { myFavs = s.exists() ? arr(s.data().ids) : []; renderShell(); refresh(); }, () => { });
+  favUnsub = onSnapshot(doc(db, "settings", k), s => { myFavs = s.exists() ? arr(s.data().ids) : []; syncLoves(); renderShell(); refresh(); }, () => { });
+}
+function syncLoves() {
+  const n = me()?.name; if (!n) return;
+  dbRecipes.forEach(r => { if (myFavs.includes(r.id) && !arr(r.lovedBy).includes(n)) updateDoc(doc(db, "recipes", r.id), { lovedBy: [...arr(r.lovedBy), n] }).catch(() => { }); });
 }
 function toggleFav(r) {
   if (!me()) return toast("Tell us who you are first");
   const next = isFav(r) ? myFavs.filter(x => x !== r.id) : [...myFavs, r.id];
+  const on = next.includes(r.id), n = me().name;
   myFavs = next; renderShell(); refresh();
   setDoc(doc(db, "settings", favKey), { ids: next }).catch(() => toast("Couldn't save."));
+  if (!r._virtual) updateDoc(doc(db, "recipes", r.id), { lovedBy: on ? [...new Set([...arr(r.lovedBy), n])] : arr(r.lovedBy).filter(x => x !== n) }).catch(() => { });
 }
 function maybeAskWho() { if (familyLoaded && whoLoaded && !me() && !whoAsked) { whoAsked = true; whoAmI(); } }
 function whoAmI() {
@@ -567,7 +573,7 @@ function whoResults() {
   if (!whoSel) return "";
   const l = sorted(recipes.filter(r => arr(r.lovedBy).includes(whoSel)));
   return `<h3 class="whoh">${esc(dn(whoSel))} loves ${l.length ? `${l.length} recipe${l.length === 1 ? "" : "s"}` : "…"}</h3>`
-    + (l.length ? `<div class="grid">${l.map(card).join("")}</div>` : `<p class="muted" style="margin:0">No favourites saved for ${esc(dn(whoSel))} yet. Open a recipe and tap ${esc(dn(whoSel))} under “Who loves it?”.</p>`);
+    + (l.length ? `<div class="grid">${l.map(card).join("")}</div>` : `<p class="muted" style="margin:0">No favourites saved for ${esc(dn(whoSel))} yet. When ${esc(dn(whoSel))} taps the heart on a recipe, it shows up here.</p>`);
 }
 function viewList(title, pred) {
   const list = sorted(recipes.filter(pred).filter(matches));
@@ -598,7 +604,6 @@ function viewRecipe({ id }) {
         <span class="fact" style="background:${c.fact}">${ic("pot", 20)}${esc(c.k)}</span>
       </div>
       <button class="btn terra wide" id="cookedIt" type="button">${ic("camera", 18)}I cooked it!</button>
-      <div><div class="label" style="color:var(--muted)">Who loves it?</div><div class="lovers" id="lovers">${family.members.map(m => `<button class="lover" type="button" data-who="${esc(m.name)}" aria-pressed="${lovers.includes(m.name)}">${face(m)}${esc(dn(m.name))}</button>`).join("")}</div></div>
       ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic("globe", 18)}Open the website</a>` : ""}
       ${canAdd() ? `<div class="row"><a class="btn small" href="#edit/${encodeURIComponent(r.id)}">${ic("pen", 18)}Edit</a><button class="btn small danger" id="del" type="button">${ic("trash", 18)}Delete</button></div>` : ""}
     </div>
@@ -621,7 +626,6 @@ function viewRecipe({ id }) {
   const ref = doc(db, "recipes", r.id);
   const waitMom = () => toast("This works as soon as Mom has opened the app once ♡");
   $("#fav").onclick = () => toggleFav(r);
-  $("#lovers").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; if (r._virtual) return waitMom(); const n = b.dataset.who; const next = lovers.includes(n) ? lovers.filter(x => x !== n) : [...lovers, n]; b.setAttribute("aria-pressed", String(!lovers.includes(n))); updateDoc(ref, { lovedBy: next }).catch(() => toast("Couldn't save.")); };
   $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { recipeTab = b.dataset.tab; render(); });
   const il = $("#ings"); if (il) il.onclick = e => { const li = e.target.closest("li"); if (!li) return; const k = r.id + ":" + li.dataset.k; ticked.has(k) ? ticked.delete(k) : ticked.add(k); li.classList.toggle("done"); };
   $("#view").querySelectorAll("[data-big]").forEach(b => b.onclick = async () => { const src = await loadImg(b.dataset.big); if (!okSrc(src)) return; open(`<img class="big-img" alt="Original recipe page" src="${src}"><div class="row" style="margin-top:14px;justify-content:center"><button class="btn" type="button" id="bx">Close</button></div>`); $("#bx").onclick = close; });
@@ -1024,7 +1028,6 @@ function viewEdit({ name, id }) {
     <label>How to make it <small>One step per line.${d.source === "paper" ? " Optional." : ""}</small><textarea id="fSt">${esc(arr(d.steps).join("\n"))}</textarea></label>
     <label>The story behind it <small>Optional. Who taught it, when it's cooked, a memory.</small><textarea id="fStory" style="min-height:90px" placeholder="From Grandma. Always on Christmas Eve.">${esc(d.story)}</textarea></label>
     <label>Mom's note <small>Optional. A tip or a change.</small><textarea id="fN" style="min-height:90px">${esc(d.notes)}</textarea></label>
-    <div><div class="label" style="color:var(--muted)">Who loves it?</div><div class="lovers" id="fL">${family.members.map(m => `<button class="lover" type="button" data-who="${esc(m.name)}" aria-pressed="${arr(d.lovedBy).includes(m.name)}">${face(m)}${esc(dn(m.name))}</button>`).join("")}</div></div>
     <div class="row"><button class="btn olive" id="save" type="button">Save recipe</button><a class="btn ghost" href="${d.id ? "#recipe/" + encodeURIComponent(d.id) : "#home"}">Cancel</a></div>
   </div>`;
   const grab = () => {
@@ -1033,7 +1036,6 @@ function viewEdit({ name, id }) {
   };
   $("#fC").onclick = e => { const b = e.target.closest("[data-cat]"); if (!b) return; d.category = b.dataset.cat; $("#fC").querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); };
   $("#fO").onclick = e => { const b = e.target.closest("[data-occ]"); if (!b) return; const o = b.dataset.occ, l = arr(d.occasions); d.occasions = l.includes(o) ? l.filter(x => x !== o) : [...l, o]; b.setAttribute("aria-pressed", String(d.occasions.includes(o))); };
-  $("#fL").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; const n = b.dataset.who, l = arr(d.lovedBy); d.lovedBy = l.includes(n) ? l.filter(x => x !== n) : [...l, n]; b.setAttribute("aria-pressed", String(d.lovedBy.includes(n))); };
   const fu = $("#fU");
   if (fu) {
     const look = async (force = false) => {
