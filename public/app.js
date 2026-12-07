@@ -388,7 +388,7 @@ function bindSurprise() {
   const f = $("#sform"); if (f) f.onsubmit = async e => {
     e.preventDefault(); const text = $("#sIn").value.trim(); const o = nextOccasion(); if (!text) return;
     $("#sIn").value = "";
-    try { await setDoc(doc(db, "surprise", newId()), { by: meName(), text, revealAt: o.t, kind: o.kind, created: Date.now() }); toast(o.kind === "christmas" ? "Added to Mom's Christmas letters ♡" : "Added to Mom's secret card ♡"); } catch { toast("Couldn't save. Check the internet."); }
+    try { await setDoc(doc(db, "surprise", newId()), { by: meName(), text, revealAt: o.t, kind: o.kind, created: Date.now() }); toast(o.kind === "christmas" ? "Added to Mom's Christmas letters ♡" : "Added to Mom's secret card ♡"); } catch (err) { toast(err?.code === "permission-denied" ? "Your account still counts as Mom (test setting), so it can't write Mom a secret letter. Irene needs to do the handover step first." : "Couldn't save. Check the internet."); }
   };
   document.querySelectorAll("[data-rms]").forEach(b => b.onclick = async () => { if (await ask("Delete your message?", "It will be taken off Mom's card.", "Delete")) deleteDoc(doc(db, "surprise", b.dataset.rms)).catch(() => { }); });
 }
