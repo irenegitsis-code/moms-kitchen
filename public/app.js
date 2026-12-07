@@ -93,18 +93,18 @@ const SAYINGS = [
   "Cooking is love you can taste."
 ];
 let sayingIdx = Math.floor(Date.now() / 86400000) % SAYINGS.length;
-let letterIdx = 0, previewLetters = null, hbdShown = false;
+let letterIdx = 0, previewLetters = null, previewKind = "", hbdShown = false, settingsDocs = {};
 /* on Mom's birthday the kids' secret messages show up in the little letter, one at a time */
 function birthdayLetters() {
   if (previewLetters) return previewLetters;
   if (me()?.name !== "Mama") return [];
-  return surprises.filter(x => (x.revealAt || 0) <= Date.now() && Date.now() - (x.revealAt || 0) < 14 * 86400000).map(x => ({ text: String(x.text || ""), by: String(x.by || "") }));
+  return surprises.filter(x => (x.revealAt || 0) <= Date.now() && Date.now() - (x.revealAt || 0) < 14 * 86400000).map(x => ({ text: String(x.text || ""), by: String(x.by || ""), kind: x.kind === "christmas" ? "christmas" : "birthday" }));
 }
 function letterParts(toMom) {
   const L = birthdayLetters();
   if (L.length) {
     const i = letterIdx % L.length, x = L[i];
-    return { date: "Happy Birthday!", hi: "Dear Mom,", q: x.text, sign: `With love, ${dn(x.by)} ♡`, small: L.length > 1 ? `tap for the next letter · ${i + 1} of ${L.length}` : "", bday: true };
+    return { date: (x.kind || previewKind) === "christmas" ? "Merry Christmas!" : "Happy Birthday!", hi: "Dear Mom,", q: x.text, sign: `With love, ${dn(x.by)} ♡`, small: L.length > 1 ? `tap for the next letter · ${i + 1} of ${L.length}` : "", bday: true };
   }
   return { date: new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), hi: toMom ? "Dear Mom," : me() ? `Dear ${dn(me().name)},` : "Hello,", q: SAYINGS[sayingIdx], sign: toMom ? "With love, your family ♡" : "From Mom's kitchen ♡", small: "tap for another", bday: false };
 }
@@ -135,6 +135,34 @@ function showHappyBirthday() {
   const go = () => { el.classList.add("out"); setTimeout(() => el.remove(), 700); };
   el.onclick = go; setTimeout(go, 6500);
 }
+/* Christmas: the first time Mom opens the installed app (home screen) from Christmas Eve on, once */
+const isInstalled = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches || navigator.standalone === true;
+const xmasEve = y => new Date(y, 11, 24).getTime();
+function isChristmasTime() { const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 24) || (m === 0 && day <= 6); }
+function showMerryChristmas() {
+  const el = document.createElement("div"); el.className = "hbd xmas"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Merry Christmas, Mom!");
+  const flakes = Array.from({ length: 44 }, (_, i) => `<i style="left:${(i * 23) % 100}%;animation-delay:${(i % 11) * 0.35}s;animation-duration:${4 + (i % 6) * 0.7}s;width:${6 + (i % 4) * 3}px;height:${6 + (i % 4) * 3}px"></i>`).join("");
+  el.innerHTML = `<div class="hbd-bits">${flakes}</div><div class="hbd-card"><div class="hbd-q1">From all of us</div><div class="hbd-q2">Merry Christmas,<br>Mom!</div>
+    <div class="hbd-sub">This app is our gift to you, so all your recipes and all of us are in one place.</div>
+    <div class="hbd-faces">${family.members.filter(m => m.name !== "Mama").map(m => face(m)).join("")}</div><div class="hbd-hint">Your Christmas letters are waiting in the little note at the top ♡</div></div>`;
+  document.body.appendChild(el); hydrateImages(el);
+  const go = () => { el.classList.add("out"); setTimeout(() => el.remove(), 700); };
+  el.onclick = go; setTimeout(go, 9000);
+}
+function maybeChristmas() {
+  if (hbdShown || previewLetters || me()?.name !== "Mama" || !isInstalled() || !isChristmasTime() || !settingsLoaded) return false;
+  const key = "xmas-" + (new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear());
+  if (settingsDocs[key]) return false;
+  hbdShown = true; showMerryChristmas();
+  setDoc(doc(db, "settings", key), { shownAt: Date.now() }).catch(() => { });
+  return true;
+}
+let settingsLoaded = false;
+const SAMPLE_XMAS = [
+  { by: "Irene", text: "Merry Christmas Mom! This app is for you, so all your recipes are finally in one place. (This is just an example.)", kind: "christmas" },
+  { by: "Lydia", text: "Thank you for every Christmas dinner. I love you! (Example)", kind: "christmas" },
+  { by: "Jason", text: "Merry Christmas! Can we make cinnamon rolls together? (Example)", kind: "christmas" }
+];
 const SAMPLE_LETTERS = [
   { by: "Irene", text: "Happy birthday Mom! Thank you for every meal you ever cooked for us. (This is just an example.)" },
   { by: "Lydia", text: "Your lentil soup still tastes like home. I love you! (Example)" },
@@ -296,7 +324,8 @@ function start() {
     syncSurprise(); syncFavs(); renderShell(); refresh(); maybeAskWho(); maybeSeed();
   }, () => { }));
   unsubs.push(onSnapshot(collection(db, "settings"), s => {
-    const m = {}; s.docs.forEach(d => { if (d.id.startsWith("favs-")) m[d.id.slice(5)] = arr(d.data().ids); }); allFavs = m; renderShell(); refresh();
+    const m = {}, all = {}; s.docs.forEach(d => { all[d.id] = d.data(); if (d.id.startsWith("favs-")) m[d.id.slice(5)] = arr(d.data().ids); }); allFavs = m; settingsDocs = all; settingsLoaded = true; renderShell(); refresh();
+    if (route().name === "home" && maybeChristmas()) { }
   }, () => { }));
   unsubs.push(onSnapshot(doc(db, "settings", "seed"), s => {
     seedDone = s.exists() ? arr(s.data().done) : []; seedLoaded = true; rebuildRecipes(); renderShell(); refresh(); maybeSeed();
@@ -325,6 +354,14 @@ function nextMomBirthday() {
   let next = new Date(now.getFullYear(), mo - 1, d); if (next < now) next = new Date(now.getFullYear() + 1, mo - 1, d);
   return next;
 }
+/* what the kids are writing for right now: Christmas Eve or Mom's birthday, whichever comes first */
+function nextOccasion() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  let x = xmasEve(now.getFullYear()); if (x < now.getTime()) x = xmasEve(now.getFullYear() + 1);
+  const b = nextMomBirthday();
+  if (b && b.getTime() < x) return { kind: "birthday", t: b.getTime(), date: b };
+  return { kind: "christmas", t: x, date: new Date(x) };
+}
 function syncSurprise() {
   const key = me() ? (me().name === "Mama" ? "mama" : "kid") : "";
   if (key === surpriseKey) return;
@@ -337,21 +374,21 @@ function syncSurprise() {
 function surprisePanel() {
   const my = me(); if (!my) return "";
   if (my.name === "Mama") return "";
-  const next = nextMomBirthday();
-  if (!next) return `<section class="panel secret"><h2>Secret birthday card for Mom</h2><p class="muted" style="margin:0">Add Mom's birthday on the “Our family” page, then everyone can write her a secret message.</p></section>`;
-  const days = Math.round((next - new Date().setHours(0, 0, 0, 0)) / 86400000);
-  const forThis = surprises.filter(x => x.revealAt === next.getTime());
-  return `<section class="panel secret"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Secret birthday card for Mom</h2>
-      <div class="muted" style="font-size:15px">Mom can't see this. On her birthday ${days === 0 ? "(today!)" : `in ${days} day${days === 1 ? "" : "s"}`}, she sees a big “Happy Birthday” and can read your messages one by one in the little letter on her start page.</div></div><span class="shh">Shh!</span></div>
-    <a class="btn small ghost" href="#birthday-preview" style="align-self:flex-start">${ic("play", 16)}Preview what Mom will see</a>
+  const o = nextOccasion(), xm = o.kind === "christmas";
+  const days = Math.round((o.t - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  const forThis = surprises.filter(x => x.revealAt === o.t);
+  const when = days === 0 ? "today!" : `in ${days} day${days === 1 ? "" : "s"}`;
+  return `<section class="panel secret${xm ? " xmas-card" : ""}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>${xm ? "Secret Christmas letters for Mom" : "Secret birthday card for Mom"}</h2>
+      <div class="muted" style="font-size:15px">${xm ? `Mom can't see this. From Christmas Eve (${when}), the first time she opens the app from her home screen, she sees a big “Merry Christmas” and can read your letters one by one in the little note on her start page.` : `Mom can't see this. On her birthday (${when}), she sees a big “Happy Birthday” and can read your messages one by one in the little letter on her start page.`}</div></div><span class="shh">Shh!</span></div>
+    <a class="btn small ghost" href="#${xm ? "christmas" : "birthday"}-preview" style="align-self:flex-start">${ic("play", 16)}Preview what Mom will see</a>
     ${forThis.length ? `<div class="bnotes">${forThis.map(x => `<div class="bnote">${face(member(x.by))}<div><div class="bwho">${esc(dn(x.by))}${x.by === my.name ? ` · <button type="button" class="linkish" data-rms="${esc(x.id)}">delete</button>` : ""}</div><div class="btext">${esc(x.text)}</div></div></div>`).join("")}</div>` : ""}
-    <form class="row" id="sform"><input id="sIn" maxlength="600" placeholder="Write something for Mom…" aria-label="Secret message for Mom" style="flex:1 1 240px;min-height:50px;border-radius:999px;border:2px solid var(--line);padding:0 18px;font-size:16px;background:#fff"><button class="btn terra" type="submit">Add to the card</button></form></section>`;
+    <form class="row" id="sform"><input id="sIn" maxlength="600" placeholder="${xm ? "Write your Christmas letter to Mom…" : "Write something for Mom…"}" aria-label="Secret message for Mom" style="flex:1 1 240px;min-height:50px;border-radius:999px;border:2px solid var(--line);padding:0 18px;font-size:16px;background:#fff"><button class="btn terra" type="submit">Add to the ${xm ? "letters" : "card"}</button></form></section>`;
 }
 function bindSurprise() {
   const f = $("#sform"); if (f) f.onsubmit = async e => {
-    e.preventDefault(); const text = $("#sIn").value.trim(); const next = nextMomBirthday(); if (!text || !next) return;
+    e.preventDefault(); const text = $("#sIn").value.trim(); const o = nextOccasion(); if (!text) return;
     $("#sIn").value = "";
-    try { await setDoc(doc(db, "surprise", newId()), { by: meName(), text, revealAt: next.getTime(), created: Date.now() }); toast("Added to Mom's secret card ♡"); } catch { toast("Couldn't save. Check the internet."); }
+    try { await setDoc(doc(db, "surprise", newId()), { by: meName(), text, revealAt: o.t, kind: o.kind, created: Date.now() }); toast(o.kind === "christmas" ? "Added to Mom's Christmas letters ♡" : "Added to Mom's secret card ♡"); } catch { toast("Couldn't save. Check the internet."); }
   };
   document.querySelectorAll("[data-rms]").forEach(b => b.onclick = async () => { if (await ask("Delete your message?", "It will be taken off Mom's card.", "Delete")) deleteDoc(doc(db, "surprise", b.dataset.rms)).catch(() => { }); });
 }
@@ -435,7 +472,7 @@ let lastRoute = route().name;
 addEventListener("hashchange", () => {
   const n = route().name;
   if (n !== lastRoute && !["recipe", "edit", "new"].includes(n) && !["recipe", "edit", "new"].includes(lastRoute)) filter = { q: "", cat: "", who: "", occ: "" };
-  if (n !== "birthday-preview" && previewLetters) { previewLetters = null; letterIdx = 0; hbdShown = false; }
+  if (!n.endsWith("-preview") && previewLetters) { previewLetters = null; previewKind = ""; letterIdx = 0; hbdShown = false; }
   lastRoute = n; render(); renderShell(); scrollTo(0, 0);
 });
 function refresh() { const n = route().name; if (n === "edit" || n === "new" || !$("#ov").hidden && $("#box").dataset.keep) return; render(); }
@@ -443,7 +480,7 @@ function render() {
   clearInterval(slideTimer);
   const r = route(), v = $("#view");
   if (!loaded && r.name !== "family") { v.innerHTML = `<div class="empty"><div class="spin"></div><h2>Warming up the kitchen…</h2></div>`; return; }
-  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true), paper: () => viewList("Mom's handwritten", x => x.source === "paper"), web: () => viewList("From the internet", x => x.source === "web"), fav: () => viewList("My favourites", isFav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview };
+  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true), paper: () => viewList("Mom's handwritten", x => x.source === "paper"), web: () => viewList("From the internet", x => x.source === "web"), fav: () => viewList("My favourites", isFav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview, "christmas-preview": viewChristmasPreview };
   (views[r.name] || viewHome)(r);
   hydrateImages(v);
 }
@@ -514,8 +551,8 @@ function viewHome() {
   const ms = moments();
   const bdays = nextBirthdays().filter(x => !(x.m.name === "Mama" && (isMom || previewLetters)));
   const tile = (m, i) => m ? `<a class="small" href="#family"><img alt="" data-img="${esc(m.id)}" data-small id="showS${i}"></a>` : `<a class="small" href="#family" style="display:grid;place-items:center;font-weight:800">+ Add photos</a>`;
-  $("#view").innerHTML = `${previewLetters ? `<div class="preview-bar">${ic("cake", 20)}<span>Preview of Mom's birthday. Tap the little letter to read the messages.</span><a class="btn small" href="#home">Back to normal</a></div>` : ""}
-  <div class="home-top"><div class="home-left"><div class="hello">${menuBtn}${face(my || member("Mama"))}<div><div class="script">${greet}${my ? ", " + esc(dn(my.name)) : ""}</div><h1>${previewLetters || (isMom && isMomBirthdayToday()) ? "Happy birthday, Mom!" : isMom || !my ? "What are we cooking today?" : "Welcome home!"}</h1></div></div><div class="home-search">${searchBox()}</div></div>${letter(isMom || !my, "l-wide")}</div>
+  $("#view").innerHTML = `${previewLetters ? `<div class="preview-bar">${ic("cake", 20)}<span>Preview of Mom's ${previewKind === "christmas" ? "Christmas" : "birthday"}. Tap the little letter to read the messages.</span><a class="btn small" href="#home">Back to normal</a></div>` : ""}
+  <div class="home-top"><div class="home-left"><div class="hello">${menuBtn}${face(my || member("Mama"))}<div><div class="script">${greet}${my ? ", " + esc(dn(my.name)) : ""}</div><h1>${(previewLetters && previewKind === "christmas") || (!previewLetters && isMom && isChristmasTime()) ? "Merry Christmas, Mom!" : previewLetters || (isMom && isMomBirthdayToday()) ? "Happy birthday, Mom!" : isMom || !my ? "What are we cooking today?" : "Welcome home!"}</h1></div></div><div class="home-search">${searchBox()}</div></div>${letter(isMom || !my, "l-wide")}</div>
   ${canAdd() ? `<div class="adds">
     <button class="add olive" type="button" data-new="paper">${ic("camera", 30)}<span><b>Photo of a paper recipe</b><span>Photo or file, it's read for you</span></span></button>
     <button class="add terra" type="button" data-new="web">${ic("globe", 30)}<span><b>From a website</b><span>Paste the link, the rest fills in</span></span></button>
@@ -547,7 +584,9 @@ function viewHome() {
   $("#people").onclick = e => { const b = e.target.closest("[data-who]"); if (b) showWho(b.dataset.who, true); };
   $("#view").querySelectorAll("[data-allfav]").forEach(b => b.onclick = () => showWho(b.dataset.allfav, false));
   bindSticky(); bindSurprise(); bindFinder();
-  if (!hbdShown && (previewLetters || (isMom && isMomBirthdayToday()))) { hbdShown = true; showHappyBirthday(); }
+  if (!hbdShown && previewLetters) { hbdShown = true; previewKind === "christmas" ? showMerryChristmas() : showHappyBirthday(); }
+  else if (!hbdShown && isMom && isMomBirthdayToday()) { hbdShown = true; showHappyBirthday(); }
+  else maybeChristmas();
   const pk = $("#pick"); if (pk) pk.onclick = () => pickDialog();
   if (ms.length > 1) {
     slideIdx = 0;
@@ -565,12 +604,14 @@ function viewHome() {
     }, 6000);
   }
 }
-function viewBirthdayPreview() {
-  const next = nextMomBirthday();
-  const real = me() && me().name !== "Mama" && next ? surprises.filter(x => x.revealAt === next.getTime()).map(x => ({ text: String(x.text || ""), by: String(x.by || "") })) : [];
-  if (!previewLetters) { previewLetters = real.length ? real : SAMPLE_LETTERS; letterIdx = 0; hbdShown = false; }
+function previewOf(kind) {
+  const t = kind === "christmas" ? nextOccasion().kind === "christmas" ? nextOccasion().t : 0 : nextMomBirthday()?.getTime();
+  const real = me() && me().name !== "Mama" && t ? surprises.filter(x => x.revealAt === t).map(x => ({ text: String(x.text || ""), by: String(x.by || ""), kind })) : [];
+  if (!previewLetters || previewKind !== kind) { previewKind = kind; previewLetters = real.length ? real : kind === "christmas" ? SAMPLE_XMAS : SAMPLE_LETTERS; letterIdx = 0; hbdShown = false; }
   viewHome();
 }
+function viewBirthdayPreview() { previewOf("birthday"); }
+function viewChristmasPreview() { previewOf("christmas"); }
 function whoResults() {
   if (!whoSel) return "";
   const l = sorted(recipes.filter(r => loversOf(r).includes(whoSel)));

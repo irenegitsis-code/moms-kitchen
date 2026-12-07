@@ -388,3 +388,12 @@ h1,h2,h3{letter-spacing:-.01em}
 .lover.loved{border-color:var(--terra);background:#f6e3e3;box-shadow:0 0 0 1px var(--terra)}
 .lover .lheart{color:var(--terra);display:inline-flex}
 .lover:not(.loved){opacity:.6}
+
+/* christmas */
+.hbd.xmas{background:radial-gradient(circle at 50% 40%,#f4f1e8f5,#dfe6d6f5 75%)}
+.hbd.xmas .hbd-q2{color:#3f5a35}
+.hbd.xmas .hbd-bits i{background:#fff;border-radius:50%;box-shadow:0 0 6px #fff;animation-name:snow}
+@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(18px,55vh)}100%{transform:translate(-10px,110vh)}}
+.hbd-sub{max-width:520px;margin:0 auto 16px;font-size:17px;color:var(--muted)}
+.secret.xmas-card{border-color:#7d9160}
+.secret.xmas-card h2::before{content:"🎄 "}
