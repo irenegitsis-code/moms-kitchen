@@ -267,7 +267,7 @@ $("#signin").addEventListener("click", async () => {
 getRedirectResult(auth).catch(e => { const m = $("#loginMsg"); if (m) m.textContent = `Sign-in didn't work (${e.code || "unknown error"}). Please try again, or send Irene a screenshot of this.`; });
 onAuthStateChanged(auth, user => {
   unsubs.splice(0).forEach(u => u());
-  if (!user) { $("#app").hidden = true; $("#login").hidden = false; return; }
+  if (!user) { if (favUnsub) { favUnsub(); favUnsub = null; } favKey = ""; myFavs = []; $("#app").hidden = true; $("#login").hidden = false; return; }
   myEmail = String(user.email || "").toLowerCase();
   $("#login").hidden = true; $("#app").hidden = false;
   start();
@@ -293,7 +293,7 @@ function start() {
   unsubs.push(onSnapshot(collection(db, "who"), s => {
     whoMap = {}; s.docs.forEach(d => { const e = String(d.data().email || "").toLowerCase(); if (e) whoMap[d.id] = e; });
     whoLoaded = !(s.metadata && s.metadata.fromCache) || whoLoaded;
-    syncSurprise(); renderShell(); refresh(); maybeAskWho(); maybeSeed();
+    syncSurprise(); syncFavs(); renderShell(); refresh(); maybeAskWho(); maybeSeed();
   }, () => { }));
   unsubs.push(onSnapshot(doc(db, "settings", "seed"), s => {
     seedDone = s.exists() ? arr(s.data().done) : []; seedLoaded = true; rebuildRecipes(); renderShell(); refresh(); maybeSeed();
@@ -356,6 +356,22 @@ function bindSurprise() {
 const saveFamily = () => setDoc(doc(db, "settings", "family"), family).catch(() => toast("Couldn't save. Check the internet."));
 
 /* first time on a new account: who are you? (locked once chosen) */
+/* the heart is personal: each person's favourites live in their own list (settings/favs-<name>) */
+let myFavs = [], favKey = "", favUnsub = null;
+const isFav = r => myFavs.includes(r.id);
+function syncFavs() {
+  const k = me() ? "favs-" + whoId(me().name) : "";
+  if (k === favKey) return;
+  favKey = k; if (favUnsub) { favUnsub(); favUnsub = null; } myFavs = [];
+  if (!k) return;
+  favUnsub = onSnapshot(doc(db, "settings", k), s => { myFavs = s.exists() ? arr(s.data().ids) : []; renderShell(); refresh(); }, () => { });
+}
+function toggleFav(r) {
+  if (!me()) return toast("Tell us who you are first");
+  const next = isFav(r) ? myFavs.filter(x => x !== r.id) : [...myFavs, r.id];
+  myFavs = next; renderShell(); refresh();
+  setDoc(doc(db, "settings", favKey), { ids: next }).catch(() => toast("Couldn't save."));
+}
 function maybeAskWho() { if (familyLoaded && whoLoaded && !me() && !whoAsked) { whoAsked = true; whoAmI(); } }
 function whoAmI() {
   const free = family.members.filter(m => !emailOf(m.name));
@@ -375,11 +391,11 @@ function whoAmI() {
 /* ---------- shell ---------- */
 const NAV = [
   ["home", "Home", "home"], ["recipes", "All recipes", "book"], ["paper", "Mom's handwritten", "pen"],
-  ["web", "From the internet", "globe"], ["fav", "Favourites", "heart"], ["family", "Our family", "people"], ["lately", "Lately in the kitchen", "chat"]
+  ["web", "From the internet", "globe"], ["fav", "My favourites", "heart"], ["family", "Our family", "people"], ["lately", "Lately in the kitchen", "chat"]
 ];
 function renderShell() {
   const r = route().name;
-  const counts = { recipes: recipes.length, paper: recipes.filter(x => x.source === "paper").length, web: recipes.filter(x => x.source === "web").length, fav: recipes.filter(x => x.fav).length };
+  const counts = { recipes: recipes.length, paper: recipes.filter(x => x.source === "paper").length, web: recipes.filter(x => x.source === "web").length, fav: recipes.filter(isFav).length };
   $("#sideNav").innerHTML = NAV.map(([k, label, icon]) => `<a href="#${k}" ${r === k ? 'aria-current="page"' : ""}>${ic(icon, 20)}<span>${label}</span><span class="count">${counts[k] ?? ""}</span></a>`).join("")
     + `<a href="#" id="signout">${ic("out", 20)}<span>Sign out${meName() ? ` (${esc(dn(meName()))})` : ""}</span></a>`;
   $("#signout").onclick = e => { e.preventDefault(); signOut(auth); };
@@ -419,7 +435,7 @@ function render() {
   clearInterval(slideTimer);
   const r = route(), v = $("#view");
   if (!loaded && r.name !== "family") { v.innerHTML = `<div class="empty"><div class="spin"></div><h2>Warming up the kitchen…</h2></div>`; return; }
-  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true), paper: () => viewList("Mom's handwritten", x => x.source === "paper"), web: () => viewList("From the internet", x => x.source === "web"), fav: () => viewList("Favourites", x => x.fav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview };
+  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true), paper: () => viewList("Mom's handwritten", x => x.source === "paper"), web: () => viewList("From the internet", x => x.source === "web"), fav: () => viewList("My favourites", isFav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview };
   (views[r.name] || viewHome)(r);
   hydrateImages(v);
 }
@@ -436,7 +452,7 @@ const srcLabel = r => r.source === "paper" ? "Mom's handwriting" : r.source === 
 function card(r) {
   const lovers = arr(r.lovedBy), c = cat(r.category), ings = arr(r.ingredients);
   return `<a class="card${/^https:\/\//i.test(r.image || "") ? " has-img" : ""}" href="#recipe/${encodeURIComponent(r.id)}" style="--cat:${c.c}">${webImg(r, "cimg")}
-    <div class="kind"><span class="dot"></span>${esc(c.k)}${r.fav ? `<span class="fav" aria-label="Favourite">${ICON_FILLED_HEART}</span>` : ""}</div>
+    <div class="kind"><span class="dot"></span>${esc(c.k)}${isFav(r) ? `<span class="fav" aria-label="Favourite">${ICON_FILLED_HEART}</span>` : ""}</div>
     <div class="t">${esc(r.title || "Untitled")}</div>
     ${ings.length ? `<div class="ing">${esc(ings.slice(0, 4).join(" · "))}${ings.length > 4 ? " …" : ""}</div>` : r.source === "paper" ? `<div class="ing">On Mom's handwritten page</div>` : ""}
     <div class="foot"><span class="src">${ic(r.source === "paper" ? "pen" : r.source === "web" ? "globe" : "book", 15)}${esc([r.time, srcLabel(r)].filter(Boolean).join(" · "))}</span><span class="stack">${lovers.slice(0, 4).map(n => face(member(n))).join("")}</span></div></a>`;
@@ -570,7 +586,7 @@ function viewRecipe({ id }) {
   $("#view").innerHTML = `<div class="recipe">
   <div style="display:flex;flex-direction:column;gap:18px">
     <div class="row" style="justify-content:space-between"><a class="btn small ghost" href="#recipes">${ic("back", 18)}All recipes</a>
-      <button class="icon-btn" id="fav" type="button" aria-label="${r.fav ? "Remove from favourites" : "Add to favourites"}" style="color:var(--terra)">${r.fav ? ICON_FILLED_HEART.replace('width="18" height="18"', 'width="22" height="22"') : ic("heart", 22, 2.4)}</button></div>
+      <button class="icon-btn" id="fav" type="button" aria-label="${isFav(r) ? "Remove from my favourites" : "Add to my favourites"}" style="color:var(--terra)">${isFav(r) ? ICON_FILLED_HEART.replace('width="18" height="18"', 'width="22" height="22"') : ic("heart", 22, 2.4)}</button></div>
     ${webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${srcLabel(r)}${r.addedBy && r.addedBy !== "Mama" ? " · added by " + esc(dn(r.addedBy)) : ""}</span>
@@ -604,7 +620,7 @@ function viewRecipe({ id }) {
       </div></div>`;
   const ref = doc(db, "recipes", r.id);
   const waitMom = () => toast("This works as soon as Mom has opened the app once ♡");
-  $("#fav").onclick = () => r._virtual ? waitMom() : updateDoc(ref, { fav: !r.fav }).catch(() => toast("Couldn't save."));
+  $("#fav").onclick = () => toggleFav(r);
   $("#lovers").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; if (r._virtual) return waitMom(); const n = b.dataset.who; const next = lovers.includes(n) ? lovers.filter(x => x !== n) : [...lovers, n]; b.setAttribute("aria-pressed", String(!lovers.includes(n))); updateDoc(ref, { lovedBy: next }).catch(() => toast("Couldn't save.")); };
   $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { recipeTab = b.dataset.tab; render(); });
   const il = $("#ings"); if (il) il.onclick = e => { const li = e.target.closest("li"); if (!li) return; const k = r.id + ":" + li.dataset.k; ticked.has(k) ? ticked.delete(k) : ticked.add(k); li.classList.toggle("done"); };
@@ -792,7 +808,7 @@ function bindFinder() {
 
 /* ---------- what should I cook today? ---------- */
 function pickDialog(prev) {
-  const favs = recipes.filter(r => r.fav || arr(r.lovedBy).length);
+  const favs = recipes.filter(r => isFav(r) || arr(r.lovedBy).length);
   let pool = (favs.length >= 2 ? favs : recipes).filter(r => r.id !== prev);
   if (!pool.length) pool = recipes;
   const r = pool[Math.floor(Math.random() * pool.length)]; if (!r) return;
