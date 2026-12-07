@@ -1148,14 +1148,14 @@ function viewFamily() {
   const ms = moments();
   $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<div><div class="script">Our family</div><h1>Photos, names and birthdays</h1></div></div></div>
   <div class="panel" style="display:flex;flex-direction:column;gap:14px">
-    <h2>Everyone</h2><p class="muted" style="margin:0">Tap a face to change the photo. Pick each birthday (day, month, year) so the app reminds everyone, then tap Save.</p>
-    <div class="members" id="members">${family.members.map((m, i) => `<div class="member"><button type="button" data-photo="${i}" style="border:0;background:none;padding:0" aria-label="Photo for ${esc(dn(m.name))}">${face(m)}</button>
+    <h2>Everyone</h2><p class="muted" style="margin:0">Everyone looks after their own card: tap your face to change your photo, pick your birthday, then tap Save.</p>
+    <div class="members" id="members">${family.members.map((m, i) => `<div class="member${mine(m) ? " is-me" : ""}">${mine(m) ? `<button type="button" data-photo="${i}" style="border:0;background:none;padding:0" aria-label="Change your photo">${face(m)}</button><span class="tapnote">tap to change</span>` : face(m)}
       <input data-name="${i}" value="${esc(dn(m.name))}" aria-label="Name" ${isBoss() ? "" : "readonly"}>
-      ${bdayFields(m, i)}
+      ${mine(m) ? bdayFields(m, i) : `<div class="bfield"><div class="blabel">Birthday</div><div class="bshow">${m.birthday ? fmtDate(m.birthday) : "–"}</div></div>`}
       <span style="font-size:12px;color:var(--muted);text-align:center;overflow-wrap:anywhere">${emailOf(m.name) ? (emailOf(m.name) === myEmail ? "This is you" : "Signed in") : "Not signed in yet"}</span>
       ${isBoss() && emailOf(m.name) ? `<button class="btn small ghost" type="button" data-unlink="${i}">Unlink account</button>` : ""}
       ${isBoss() && m.name !== "Mama" ? `<button class="btn small ghost" type="button" data-del="${i}">Remove</button>` : ""}</div>`).join("")}</div>
-    <div class="row"><button class="btn olive small" id="saveNames" type="button">Save</button>${isBoss() ? `<button class="btn small" id="addMember" type="button">+ Add a person</button>` : ""}</div>
+    <div class="row">${me() || isBoss() ? `<button class="btn olive small" id="saveNames" type="button">Save</button>` : ""}${isBoss() ? `<button class="btn small" id="addMember" type="button">+ Add a person</button>` : ""}</div>
     ${isBoss() ? `<div class="fresh"><div><b>Start fresh</b><div class="muted" style="font-size:14px">Deletes test recipes, comments and “I cooked it!” posts. Mom’s paper recipes that came with the app, birthdays and photos stay.</div></div><button class="btn small danger" id="startFresh" type="button">${ic("trash", 18)}Start fresh</button></div>` : ""}
   </div>
   <div class="panel" style="display:flex;flex-direction:column;gap:14px">
@@ -1170,14 +1170,14 @@ function viewFamily() {
   $("#famPhoto").onclick = () => pickFiles(false, async ([f]) => { busy("Saving the photo…"); try { family.photo = await saveImage(f, 1600); await saveFamily(); } catch { toast("Couldn't save the photo."); } unbusy(); render(); renderShell(); });
   $("#members").onclick = e => {
     const p = e.target.closest("[data-photo]"), del = e.target.closest("[data-del]"), un = e.target.closest("[data-unlink]");
-    if (p) pickFiles(false, async ([f]) => { busy("Saving the photo…"); try { const id = await saveImage(await squareCrop(f), 500); family.members[+p.dataset.photo].photo = id; await saveFamily(); } catch { toast("Couldn't save the photo."); } unbusy(); render(); renderShell(); });
+    if (p && mine(family.members[+p.dataset.photo])) pickFiles(false, async ([f]) => { busy("Saving the photo…"); try { const id = await saveImage(await squareCrop(f), 500); family.members[+p.dataset.photo].photo = id; await saveFamily(); } catch { toast("Couldn't save the photo."); } unbusy(); render(); renderShell(); });
     if (del) ask("Remove this person?", "Their name disappears from the family list.", "Remove").then(ok => { if (!ok) return; family.members.splice(+del.dataset.del, 1); saveFamily(); render(); renderShell(); });
     if (un) { const n = family.members[+un.dataset.unlink].name; ask(`Unlink ${dn(n)}?`, `${dn(n)} will be asked “Who are you?” again next time.`, "Unlink").then(async ok => { if (!ok) return; try { await deleteDoc(doc(db, "who", whoId(n))); whoAsked = false; maybeAskWho(); } catch { toast("Only Mom can do that"); } }); }
   };
   $("#members").addEventListener("change", e => { const i = e.target.dataset.bi; if (i == null) return; const v = readBday(i); $(`#bshow${i}`).textContent = v === null ? "Pick day, month and year" : fmtDate(v); });
-  $("#saveNames").onclick = () => {
+  if ($("#saveNames")) $("#saveNames").onclick = () => {
     const n = [...document.querySelectorAll("[data-name]")].map((el, i) => { const v = el.value.trim(); return family.members[i]?.name === "Mama" && /^(mom|mama)$/i.test(v) ? "Mama" : v; });
-    const b = family.members.map((_, i) => readBday(i));
+    const b = family.members.map((m, i) => mine(m) ? readBday(i) : m.birthday);
     const bad = b.findIndex(x => x === null);
     if (bad >= 0) { toast(`Please pick day, month and year for ${family.members[bad].name}`); return; }
     const renamed = {};
@@ -1219,6 +1219,8 @@ function viewFamily() {
     saveFamily(); render();
   };
 }
+/* only the person themself can change their own photo and birthday */
+function mine(m) { return !!me() && me().name === m.name; }
 function bdayFields(m, i) {
   const [y, mo, d] = (m.birthday || "--").split("-");
   const sel = (key, label, opts, cur) => `<select data-b${key}="${i}" data-bi="${i}" aria-label="${label} for ${esc(dn(m.name))}"><option value="">${label}</option>${opts.map(([v, t]) => `<option value="${v}" ${+v === +cur ? "selected" : ""}>${t}</option>`).join("")}</select>`;

@@ -397,3 +397,6 @@ h1,h2,h3{letter-spacing:-.01em}
 .hbd-sub{max-width:520px;margin:0 auto 16px;font-size:17px;color:var(--muted)}
 .secret.xmas-card{border-color:#7d9160}
 .secret.xmas-card h2::before{content:"🎄 "}
+
+.member.is-me{border:2px solid var(--accent)}
+.tapnote{font-size:12px;color:var(--muted);margin-top:-6px}
