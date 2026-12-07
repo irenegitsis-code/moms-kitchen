@@ -384,3 +384,7 @@ h1,h2,h3{letter-spacing:-.01em}
 .more-fav{font-weight:800;text-decoration:underline;color:inherit}
 
 .note>div:last-child{white-space:pre-line}
+
+.lover.loved{border-color:var(--terra);background:#f6e3e3;box-shadow:0 0 0 1px var(--terra)}
+.lover .lheart{color:var(--terra);display:inline-flex}
+.lover:not(.loved){opacity:.6}

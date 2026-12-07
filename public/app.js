@@ -295,6 +295,9 @@ function start() {
     whoLoaded = !(s.metadata && s.metadata.fromCache) || whoLoaded;
     syncSurprise(); syncFavs(); renderShell(); refresh(); maybeAskWho(); maybeSeed();
   }, () => { }));
+  unsubs.push(onSnapshot(collection(db, "settings"), s => {
+    const m = {}; s.docs.forEach(d => { if (d.id.startsWith("favs-")) m[d.id.slice(5)] = arr(d.data().ids); }); allFavs = m; renderShell(); refresh();
+  }, () => { }));
   unsubs.push(onSnapshot(doc(db, "settings", "seed"), s => {
     seedDone = s.exists() ? arr(s.data().done) : []; seedLoaded = true; rebuildRecipes(); renderShell(); refresh(); maybeSeed();
   }, () => { seedLoaded = true; }));
@@ -359,6 +362,10 @@ const saveFamily = () => setDoc(doc(db, "settings", "family"), family).catch(() 
 /* the heart is personal: each person's favourites live in their own list (settings/favs-<name>) */
 let myFavs = [], favKey = "", favUnsub = null;
 const isFav = r => myFavs.includes(r.id);
+let allFavs = {}; /* whoId(name) -> recipe ids, from every person's heart list */
+function loversOf(r) {
+  return family.members.map(m => m.name).filter(n => (me() && n === me().name) ? myFavs.includes(r.id) : arr(allFavs[whoId(n)]).includes(r.id));
+}
 function syncFavs() {
   const k = me() ? "favs-" + whoId(me().name) : "";
   if (k === favKey) return;
@@ -366,17 +373,12 @@ function syncFavs() {
   if (!k) return;
   favUnsub = onSnapshot(doc(db, "settings", k), s => { myFavs = s.exists() ? arr(s.data().ids) : []; syncLoves(); renderShell(); refresh(); }, () => { });
 }
-function syncLoves() {
-  const n = me()?.name; if (!n) return;
-  dbRecipes.forEach(r => { if (myFavs.includes(r.id) && !arr(r.lovedBy).includes(n)) updateDoc(doc(db, "recipes", r.id), { lovedBy: [...arr(r.lovedBy), n] }).catch(() => { }); });
-}
+function syncLoves() { }
 function toggleFav(r) {
   if (!me()) return toast("Tell us who you are first");
   const next = isFav(r) ? myFavs.filter(x => x !== r.id) : [...myFavs, r.id];
-  const on = next.includes(r.id), n = me().name;
   myFavs = next; renderShell(); refresh();
   setDoc(doc(db, "settings", favKey), { ids: next }).catch(() => toast("Couldn't save."));
-  if (!r._virtual) updateDoc(doc(db, "recipes", r.id), { lovedBy: on ? [...new Set([...arr(r.lovedBy), n])] : arr(r.lovedBy).filter(x => x !== n) }).catch(() => { });
 }
 function maybeAskWho() { if (familyLoaded && whoLoaded && !me() && !whoAsked) { whoAsked = true; whoAmI(); } }
 function whoAmI() {
@@ -456,7 +458,7 @@ function chips() {
 }
 const srcLabel = r => r.source === "paper" ? "Mom's handwriting" : r.source === "web" ? "From the internet" : "Typed in";
 function card(r) {
-  const lovers = arr(r.lovedBy), c = cat(r.category), ings = arr(r.ingredients);
+  const lovers = loversOf(r), c = cat(r.category), ings = arr(r.ingredients);
   return `<a class="card${/^https:\/\//i.test(r.image || "") ? " has-img" : ""}" href="#recipe/${encodeURIComponent(r.id)}" style="--cat:${c.c}">${webImg(r, "cimg")}
     <div class="kind"><span class="dot"></span>${esc(c.k)}${isFav(r) ? `<span class="fav" aria-label="Favourite">${ICON_FILLED_HEART}</span>` : ""}</div>
     <div class="t">${esc(r.title || "Untitled")}</div>
@@ -466,7 +468,7 @@ function card(r) {
 const ICON_FILLED_HEART = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON.heart}</svg>`;
 function matches(r) {
   const q = filter.q.toLowerCase();
-  return (!filter.cat || r.category === filter.cat) && (!filter.occ || arr(r.occasions).includes(filter.occ)) && (!filter.who || arr(r.lovedBy).includes(filter.who))
+  return (!filter.cat || r.category === filter.cat) && (!filter.occ || arr(r.occasions).includes(filter.occ)) && (!filter.who || loversOf(r).includes(filter.who))
     && (!q || (r.title + " " + arr(r.ingredients).join(" ") + " " + (r.notes || "") + " " + (r.story || "")).toLowerCase().includes(q));
 }
 const sorted = list => list.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -525,7 +527,7 @@ function viewHome() {
       <div class="big"><img class="bg" alt="" aria-hidden="true" data-img="${esc(ms[0].id)}" data-small id="showBg"><img alt="Family photo" data-img="${esc(ms[0].id)}" id="showImg"><div class="cap"><span><span class="k">Family moments</span><span class="w" id="showCap">${ms[0].by ? "From " + esc(ms[0].by) + " · " + ago(ms[0].created) : ""}</span></span><span class="w" id="showNum">1 / ${ms.length}</span></div></div>
       ${tile(ms[1], 1)}${tile(ms[2], 2)}
     </div>` : `<div class="panel moments-empty"><div><h2>Family moments</h2><div class="muted" style="font-size:15px">Everyone can add photos here. They change by themselves.</div></div><a class="btn olive" href="#family">${ic("photo", 20)}Add photos</a></div>`}
-  ${bdays.map(({ m, next, inDays }) => { const fav = recipes.filter(r => arr(r.lovedBy).includes(m.name)); return `<div class="bday">${face(m)}<div style="flex:1 1 220px"><b>${esc(dn(m.name))}'s birthday is ${dayWord(inDays, next)}!</b>${fav.length ? `Favourite${fav.length > 1 ? "s" : ""}: ${fav.slice(0, 3).map(r => `<a href="#recipe/${encodeURIComponent(r.id)}">${esc(r.title)}</a>`).join(", ")}${fav.length > 3 ? ` <button class="linkish more-fav" type="button" data-allfav="${esc(m.name)}">and ${fav.length - 3} more</button>` : ""}` : "No favourite dish saved yet."}</div>${ic("cake", 34)}</div>`; }).join("")}
+  ${bdays.map(({ m, next, inDays }) => { const fav = recipes.filter(r => loversOf(r).includes(m.name)); return `<div class="bday">${face(m)}<div style="flex:1 1 220px"><b>${esc(dn(m.name))}'s birthday is ${dayWord(inDays, next)}!</b>${fav.length ? `Favourite${fav.length > 1 ? "s" : ""}: ${fav.slice(0, 3).map(r => `<a href="#recipe/${encodeURIComponent(r.id)}">${esc(r.title)}</a>`).join(", ")}${fav.length > 3 ? ` <button class="linkish more-fav" type="button" data-allfav="${esc(m.name)}">and ${fav.length - 3} more</button>` : ""}` : "No favourite dish saved yet."}</div>${ic("cake", 34)}</div>`; }).join("")}
   ${canAdd() ? finderPanel() : ""}
   ${chips()}
   <div id="res">${recipes.length ? results(list.slice(0, filter.q || filter.cat || filter.occ ? 200 : 8), "No recipe matches. Try another word.") : `<div class="empty"><h2>Your cookbook is waiting</h2><p>${canAdd() ? "Start with a favourite: take a photo of a paper recipe, or save one from a website." : "Mom's recipes will show up here as soon as she adds them."}</p></div>`}</div>
@@ -571,7 +573,7 @@ function viewBirthdayPreview() {
 }
 function whoResults() {
   if (!whoSel) return "";
-  const l = sorted(recipes.filter(r => arr(r.lovedBy).includes(whoSel)));
+  const l = sorted(recipes.filter(r => loversOf(r).includes(whoSel)));
   return `<h3 class="whoh">${esc(dn(whoSel))} loves ${l.length ? `${l.length} recipe${l.length === 1 ? "" : "s"}` : "…"}</h3>`
     + (l.length ? `<div class="grid">${l.map(card).join("")}</div>` : `<p class="muted" style="margin:0">No favourites saved for ${esc(dn(whoSel))} yet. When ${esc(dn(whoSel))} taps the heart on a recipe, it shows up here.</p>`);
 }
@@ -586,7 +588,7 @@ function viewList(title, pred) {
 function viewRecipe({ id }) {
   const r = recipes.find(x => x.id === id);
   if (!r) { $("#view").innerHTML = `<div class="empty"><h2>This recipe isn't here any more</h2><p><a class="btn olive" href="#home">Back home</a></p></div>`; return; }
-  const c = cat(r.category), lovers = arr(r.lovedBy), pages = arr(r.pages), ings = arr(r.ingredients), steps = arr(r.steps);
+  const c = cat(r.category), lovers = loversOf(r), pages = arr(r.pages), ings = arr(r.ingredients), steps = arr(r.steps);
   const posts = cooked.filter(x => x.recipeId === r.id);
   if (!pages.length && recipeTab === "pages") recipeTab = "ing";
   $("#view").innerHTML = `<div class="recipe">
@@ -604,6 +606,7 @@ function viewRecipe({ id }) {
         <span class="fact" style="background:${c.fact}">${ic("pot", 20)}${esc(c.k)}</span>
       </div>
       <button class="btn terra wide" id="cookedIt" type="button">${ic("camera", 18)}I cooked it!</button>
+      <div><div class="label" style="color:var(--muted)">Who loves it? <span style="text-transform:none;letter-spacing:0;font-weight:600">(tap the ♡ above)</span></div><div class="lovers">${family.members.map(m => `<span class="lover${lovers.includes(m.name) ? " loved" : ""}">${face(m)}${esc(dn(m.name))}${lovers.includes(m.name) ? ` <span class="lheart">${ICON_FILLED_HEART}</span>` : ""}</span>`).join("")}</div></div>
       ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic("globe", 18)}Open the website</a>` : ""}
       ${canAdd() ? `<div class="row"><a class="btn small" href="#edit/${encodeURIComponent(r.id)}">${ic("pen", 18)}Edit</a><button class="btn small danger" id="del" type="button">${ic("trash", 18)}Delete</button></div>` : ""}
     </div>
@@ -812,11 +815,11 @@ function bindFinder() {
 
 /* ---------- what should I cook today? ---------- */
 function pickDialog(prev) {
-  const favs = recipes.filter(r => isFav(r) || arr(r.lovedBy).length);
+  const favs = recipes.filter(r => isFav(r) || loversOf(r).length);
   let pool = (favs.length >= 2 ? favs : recipes).filter(r => r.id !== prev);
   if (!pool.length) pool = recipes;
   const r = pool[Math.floor(Math.random() * pool.length)]; if (!r) return;
-  const c = cat(r.category), lovers = arr(r.lovedBy);
+  const c = cat(r.category), lovers = loversOf(r);
   open(`<div class="label" style="color:var(--muted)">How about…</div>
     <div class="pickcard" style="--cat:${c.c}"><div class="kind"><span class="dot"></span>${esc(c.k)}</div><h2 style="font-size:30px">${esc(r.title)}</h2>
       ${lovers.length ? `<div class="row" style="gap:8px;font-weight:700;font-size:15px">${lovers.slice(0, 4).map(n => face(member(n))).join("")}<span>${esc(lovers.join(", "))} love${lovers.length === 1 ? "s" : ""} it</span></div>` : ""}
