@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mom's Kitchen</title>
+<meta name="theme-color" content="#5d7346">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mom's Kitchen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sign-in screen -->
+<section id="login" class="login" hidden>
+  <div class="login-card">
+    <div class="muted" style="font-weight:800;letter-spacing:.14em;font-size:13px">WELCOME HOME</div>
+    <div class="script big">Mom's Kitchen</div>
+    <p>All our family recipes, in one warm place.</p>
+    <div class="sticky small-sticky" aria-hidden="true"><span>The kitchen is the heart of the home.</span></div>
+    <button class="btn yellow" id="signin" type="button">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+      Sign in with Google</button>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" class="app" hidden>
+  <aside id="side" class="side" aria-label="Main menu">
+    <div class="side-top">
+      <span class="script">Mom's Kitchen</span>
+      <button class="icon-btn light only-phone" id="closeMenu" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <a href="#family" class="side-photo" id="sidePhoto" aria-label="Our family"></a>
+    <button class="btn yellow wide" type="button" data-action="add">+ Add a recipe</button>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-family">
+      <div class="label">Our family</div>
+      <div class="faces" id="sideFaces"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <nav class="bottom" id="bottom" aria-label="Main menu">
+    <a href="#home" data-tab="home" aria-label="Home"></a>
+    <a href="#recipes" data-tab="recipes" aria-label="All recipes"></a>
+    <button type="button" class="plus" data-action="add" aria-label="Add a recipe"></button>
+    <a href="#fav" data-tab="fav" aria-label="Favourites"></a>
+    <a href="#lately" data-tab="lately" aria-label="Lately in the kitchen"></a>
+  </nav>
+</div>
+
+<div class="ov" id="ov" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+<input type="file" id="filesIn" accept="image/*,application/pdf" multiple hidden>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

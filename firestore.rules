@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The whole family (lower case). Only these Google accounts can open the app.
+    function family() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'carolyngitsis@gmail.com',
+          'wirongitsis@gmail.com',
+          'lydiagitsis@gmail.com',
+          'irenegitsis@gmail.com',
+          'daphnegitsis@gmail.com',
+          'victorgitsis1@gmail.com',
+          'jasongitsis@gmail.com'
+        ];
+    }
+
+    // Only Mama can add, change or delete recipes.
+    function mama() {
+      // TEST PHASE: Irene can do everything Mama can. Remove 'irenegitsis@gmail.com' here when Mama starts using the app.
+      return family() && request.auth.token.email.lower() in ['carolyngitsis@gmail.com', 'irenegitsis@gmail.com'];
+    }
+
+    match /recipes/{id} {
+      allow read: if family();
+      allow create, delete: if mama();
+      // everyone else may only tap "who loves it" and the favourite heart
+      allow update: if mama()
+        || (family() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lovedBy', 'fav']));
+    }
+    // Secret birthday card: Mama can only read messages once her birthday has come.
+    match /surprise/{id} {
+      allow read: if family() && (!mama() || resource.data.revealAt <= request.time.toMillis());
+      allow write: if family() && !mama();
+    }
+    // Who is who: each account claims its own name once. Only Mama can change or undo it.
+    match /who/{name} {
+      allow read: if family();
+      allow create: if mama()
+        || (family() && request.resource.data.email == request.auth.token.email.lower() && name != 'Mama');
+      allow update, delete: if mama();
+    }
+    match /comments/{id} { allow read, write: if family(); }
+    match /cooked/{id}   { allow read, write: if family(); }
+    match /images/{id}   { allow read, write: if family(); }
+    match /settings/{id} { allow read, write: if family(); }
+  }
+}
