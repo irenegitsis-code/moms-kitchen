@@ -2548,6 +2548,407 @@
     "b:e619537259288152"
    ],
    "order": 86
+  },
+  {
+   "id": "seed1-poppy-seed-cake",
+   "title": "Poppy Seed Cake",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "⅔ cup shortening (130 g)",
+    "1 ¾ cup sugar – weniger (300 g)",
+    "2 eggs",
+    "1 ½ tsp. vanilla",
+    "2 ¾ cup flour (450 g)",
+    "2 ½ tsp. baking powder",
+    "1 tsp. salt",
+    "1 ¼ cups milk / Kefir (310 ml)",
+    "⅓ cup poppy seed",
+    "+ Mandel gemahlen",
+    "Glaze: ¼ c. orange juice",
+    "Glaze: ¾ c. sugar",
+    "Glaze: ½ tsp each almond, butter, vanilla flavorings"
+   ],
+   "steps": [
+    "Bake 350°, 50–55 min."
+   ],
+   "notes": "Bei der Glasur: „Amaretto?“",
+   "pages": [
+    "b:90bec957d7f8e7f8",
+    "b:563efba51e32bf9d"
+   ],
+   "order": 87
+  },
+  {
+   "id": "seed1-quark-ol-teig",
+   "title": "Quark-Öl-Teig",
+   "category": "Baking",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "150 g Quark (Cottage Cheese)",
+    "6 Eßl. Milch / Kefir",
+    "6 Eßl. Öl",
+    "75 g Zucker (voll ½ cup)",
+    "1 Pk. Vanillezucker",
+    "etwas Salz",
+    "300 g Mehl (2 cups) – Dinkel",
+    "1 Pk. Backpulver (= 3 tsp baking powder)"
+   ],
+   "steps": [],
+   "notes": "Beim Backpulver: „schmeckt stark nach“",
+   "pages": [
+    "b:f9ec69b743828c75"
+   ],
+   "order": 88
+  },
+  {
+   "id": "seed1-obstkuchen-gudrun-oma",
+   "title": "Obstkuchen (Gudrun-Oma)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "70 g Staubzucker",
+    "80 g Butter",
+    "2–3 Löffel Rahm",
+    "5 Dotter",
+    "300 g Mehl mit 1 Backpulver vermischt",
+    "1 kg Aprikosen (kann auch 1,5 kg Sauerobst sein)",
+    "5 Eiweiß",
+    "200 g Zucker"
+   ],
+   "steps": [
+    "Staubzucker, Butter, Rahm, Dotter und Mehl mit Backpulver kurz verrühren u. mit Hand ins Blech drücken.",
+    "1 kg Aprikosen halbieren, mit Öffnung nach oben auf den Teig verteilen.",
+    "Die 5 Eiweiß mit 200 g Zucker Schnee schlagen, über das Obst verteilen u. in mäßiger Hitze 35–45 Min. backen."
+   ],
+   "notes": "„spitze!“ · Postkarte von Gudrun-Oma",
+   "pages": [
+    "b:dc4573ed2c2f9d7c"
+   ],
+   "order": 89
+  },
+  {
+   "id": "seed1-strawberry-lover-s-pie",
+   "title": "Strawberry Lover's Pie",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "3 squares (1 oz each) semi-sweet chocolate, divided",
+    "1 Tbsp butter",
+    "1 pastry shell (9 inch), baked",
+    "2 pkg. cream cheese, soft (3 oz each) – also 180 g",
+    "½ c. sour cream",
+    "3 Tbsp sugar",
+    "½ tsp vanilla extract",
+    "3–4 c. fresh strawberries",
+    "⅓ c. strawberry jam, melted"
+   ],
+   "steps": [
+    "In a saucepan, melt 2 oz chocolate + butter over low heat, stirring constantly. Spread / brush over the bottom and up the sides of pastry shell. Chill.",
+    "Meanwhile, in a mixing bowl, beat cream cheese, sour cream, sugar + vanilla until smooth. Spread over chocolate layer, cover + chill for 2 h.",
+    "Arrange strawberries, tip end up, atop the filling. Brush jam over strawberries.",
+    "Melt remaining chocolate and drizzle over all."
+   ],
+   "notes": "",
+   "pages": [
+    "b:e449fc956958c17c",
+    "b:3b86350e009ffe4e"
+   ],
+   "order": 90
+  },
+  {
+   "id": "seed1-kasekuchen-mit-mandelboden-und-baiser",
+   "title": "Käsekuchen mit Mandelboden und Baiser",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Boden: 150 g Butter, kalt / Stücke",
+    "Boden: 300 g Mehl",
+    "Boden: 100 g Mandel gemahlen",
+    "Boden: 150 g brauner Zucker",
+    "Boden: 1 Vanille",
+    "Boden: etwas Salz",
+    "Boden: 1 Ei",
+    "Boden: 3 Eßl. kaltes Wasser",
+    "Quarkmasse: 100 g Butter",
+    "Quarkmasse: 10 Eier",
+    "Quarkmasse: 175 g Zucker",
+    "Quarkmasse: 2 Vanille",
+    "Quarkmasse: 2 kg Quark mager",
+    "Quarkmasse: 5 EL Amaretto",
+    "Quarkmasse: 2 Pkg. Pudding Vanille",
+    "Baiser: 300 g Zucker",
+    "Baiser: 1 Prise Salz",
+    "Mandelblättchen"
+   ],
+   "steps": [
+    "Boden verkneten, 30 min kalt stellen. Backpapier, Seiten hoch. 15 Min. vorbacken, 150 °C Umluft.",
+    "100 g Butter schmelzen, abkühlen. 6 Eier trennen, das Eiweiß kalt stellen.",
+    "4 Eier + 6 Eigelb, 175 g Zucker, Vanille schaumig schlagen (8 min.). Quark, flüssige Butter, Likör + Puddingpulver unterrühren.",
+    "Auf den vorgebackenen Boden drauf, untere Schiene 55 min backen, 150° Umluft.",
+    "6 Eiweiß + 1 Prise Salz steif schlagen, 300 g Zucker langsam einrieseln.",
+    "Auf Quarkmasse + Meringue backen ≈ 20 min, mit Mandelblättchen."
+   ],
+   "notes": "Mom's note: Boden „lecker wie Butterplätzchen!“",
+   "pages": [
+    "b:1aef4d216182b5f7",
+    "b:3b55e208580d4095"
+   ],
+   "order": 91
+  },
+  {
+   "id": "seed1-quick-chocolate-cake",
+   "title": "Quick Chocolate Cake",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "6 T. coco",
+    "3 c. flour",
+    "2 c. sugar (\"2 cups sugar is better\")",
+    "1 ½ tsp baking soda",
+    "⅛ tsp salt",
+    "3 eggs",
+    "½ cup + 1 Tbsp margarine",
+    "1 ½ cup cold water"
+   ],
+   "steps": [
+    "Add eggs, margarine and cold water. Do not stir until all ingredients are in.",
+    "Mix well in 13×9 ½\" pan.",
+    "Bake at 350 °F 40–60 min."
+   ],
+   "notes": "",
+   "pages": [
+    "b:b6673ff9273abf4c"
+   ],
+   "order": 92
+  },
+  {
+   "id": "seed1-kasekuchen-mandelteig-von-barbara",
+   "title": "Käsekuchen (Mandelteig von Barbara)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Mandelteig: 150 g Mandeln",
+    "Mandelteig: 100 g Zucker",
+    "Mandelteig: ½ tsp Zimt",
+    "Mandelteig: 2 Eßl. geschmolzene Butter",
+    "Mandelteig: 1 Ei",
+    "Mandelteig: 1 tsp. Vanille",
+    "Füllung: 450 g Quark",
+    "Füllung: 150 g saure Sahne",
+    "Füllung: 100 g Zucker",
+    "Füllung: 3 große Eier",
+    "Füllung: Schale von Zitrone + Saft",
+    "Füllung: 2 Vanille"
+   ],
+   "steps": [],
+   "notes": "Mom's note: „Nicht so fest wie Butterplätzchenteig, weich + eingeweicht wird er ☹“",
+   "pages": [
+    "b:4e3cf3423123162f"
+   ],
+   "order": 93
+  },
+  {
+   "id": "seed1-mohn-aprikosen-blechkuchen-mit-joghurtschicht",
+   "title": "Mohn-Aprikosen-Blechkuchen mit Joghurtschicht",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Boden: Quark-Öl-Teig",
+    "Joghurtschicht: 600 g 10 % Sahnejoghurt (als Quarkschicht)",
+    "Joghurtschicht: 100 g Zucker",
+    "Joghurtschicht: 2 Vanille",
+    "Joghurtschicht: 1 Eßl. Stärke",
+    "Joghurtschicht: 3 Eigelb",
+    "Joghurtschicht: 3 Eiweiß, steif",
+    "Mohnmasse mit Aprikosen: 200 g Mohn gemahlen",
+    "Mohnmasse: 180 ml Milch",
+    "Mohnmasse: 90 g Zucker",
+    "Mohnmasse: 1 Vanille",
+    "Mohnmasse: etwas Zimt"
+   ],
+   "steps": [
+    "1 Stunde backen."
+   ],
+   "notes": "Rückseite der Käsekuchen-Karte: „Blech: Quark-Öl-Boden“",
+   "pages": [
+    "b:bebe897122dd5453"
+   ],
+   "order": 94
+  },
+  {
+   "id": "seed1-hefeteig-blechkuchen-mit-mandeln-oder-streusel",
+   "title": "Hefeteig-Blechkuchen mit Mandeln oder Streusel",
+   "category": "Baking",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Hefeteig: 2–3 EL Öl",
+    "Hefeteig: ½ TL Salz",
+    "Hefeteig: 375 g Weizenmehl / Vollkornmehl",
+    "Hefeteig: 180–220 ml Milch",
+    "Hefeteig: 1 Würfel Hefe oder 2 Päckchen",
+    "Hefeteig: 3–4 EL Zucker (nicht sparen)",
+    "Hefeteig: 1 Päck. Vanillezucker",
+    "Hefeteig: 1 Ei",
+    "Belag: 6 EL Schlagsahne",
+    "Belag: 125–150 g Zucker",
+    "Belag: 1 TL gemahlener Zimt",
+    "Belag: 75 g Mandelblätter",
+    "Belag: 100–125 g Butter",
+    "ODER Streusel: 200 g Mehl",
+    "Streusel: 100 g gemahlene Mandeln",
+    "Streusel: 150 g Zucker",
+    "Streusel: 1 Päck. Vanillezucker",
+    "Streusel: 175 g Butter",
+    "Streusel: ¼ TL Zimt"
+   ],
+   "steps": [],
+   "notes": "Streusel: „½ für ein Blech war gut“\nZweite Karte – Streusel: 150 g Mehl, 150 g Zucker, 100 g Butter, 1 Prise Salz",
+   "pages": [
+    "b:76c627ce53f1793a",
+    "b:8f556ef718bc12e3"
+   ],
+   "order": 95
+  },
+  {
+   "id": "seed1-double-chocolate-zucchini-muffins",
+   "title": "Double Chocolate Zucchini Muffins",
+   "category": "Desserts",
+   "time": "",
+   "servings": "≈ 20 muffins",
+   "ingredients": [
+    "1 ½ sugar",
+    "½ cup light brown sugar",
+    "1 cup oil",
+    "3 large eggs",
+    "2 tsp. vanille",
+    "2 ½ cups flour",
+    "½ c. cocoa powder",
+    "1 tsp. salt",
+    "1 tsp. soda",
+    "1 tsp. cinnamon",
+    "2 cups feine Zuccini, slightly drained",
+    "1 cup chocolate chips"
+   ],
+   "steps": [
+    "Mix sugars, oil, eggs and vanille well.",
+    "Add flour, cocoa, salt, soda and cinnamon till just combined – don't overmix.",
+    "Fold in zucchini. Stir in chocolate chips.",
+    "350 °F, 18–22 min."
+   ],
+   "notes": "by Jamie (My Baking Addiction) · daneben: „Apple sauce“",
+   "pages": [
+    "b:82dd167f0579660d"
+   ],
+   "order": 96
+  },
+  {
+   "id": "seed1-jewish-apple-cake-mom",
+   "title": "Jewish Apple Cake (Mom)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "3 cups flour",
+    "2 cups sugar",
+    "1 cup oil",
+    "¼ cup orange juice",
+    "4 eggs",
+    "2 tsp vanilla",
+    "3 tsp baking powder",
+    "1 tsp salt",
+    "genug Äpfel, 3–4, mit viel Zimt + Zucker",
+    "Rosinen"
+   ],
+   "steps": [],
+   "notes": "„1 Rezept reicht für Springform“",
+   "pages": [
+    "b:b3be77c0defca100"
+   ],
+   "order": 97
+  },
+  {
+   "id": "seed1-apfel-marzipankuchen",
+   "title": "Apfel-Marzipankuchen",
+   "category": "Desserts",
+   "time": "",
+   "servings": "Kleines Blech",
+   "ingredients": [
+    "200 g Marzipan",
+    "200 g Sahne",
+    "1.250 g säuerliche Äpfel",
+    "3 EL Zitronensaft",
+    "Teig: 200 g Butter",
+    "Teig: 150 g Zucker",
+    "Teig: 2 Btl. Rum-Back",
+    "Teig: 1 Vanillezucker",
+    "Teig: Prise Salz",
+    "Teig: 3 Eier",
+    "Teig: 120 g Mehl",
+    "Teig: 30 g Speisestärke",
+    "Teig: 100 g Mandeln gemahlen",
+    "Teig: 1 TL Backpulver",
+    "Außerdem: 100 g Mandel gesplittert",
+    "Außerdem: 2 Btl. Pistazien gehackt",
+    "Außerdem: 1 Pack. Raspelschokolade"
+   ],
+   "steps": [
+    "Marzipan zerschneiden, mit Sahne aufkochen, gut rühren, Marzipan muss sich auflösen → abkühlen.",
+    "Äpfel schälen, vierteln. Das Fruchtfleisch spalten.",
+    "Butter zimmerwarm mit 5 Zutaten schaumig rühren. Speisestärke, Backpulver, Mehl sieben, mit den Mandeln unterheben.",
+    "Sofort in ein Backblech 28 × 37 (Tapsi) streichen.",
+    "Teig mit Marzipan-Sahne bestreichen, mit den Äpfeln belegen. Mit den gesplitterten Mandeln bestreuen."
+   ],
+   "notes": "",
+   "pages": [
+    "b:507c45eb5f6d9457"
+   ],
+   "order": 98
+  },
+  {
+   "id": "seed1-bavarian-apple-cheesecake",
+   "title": "Bavarian Apple Cheesecake",
+   "category": "Desserts",
+   "time": "",
+   "servings": "12",
+   "ingredients": [
+    "⅓ cup sugar",
+    "⅓ cup margarine / butter",
+    "1 Tbsp. shortening",
+    "¼ tsp. vanilla",
+    "1 cup all purpose flour",
+    "⅛ tsp. salt",
+    "4 cups peeled apples",
+    "Filling: 2 8 oz pkg cream cheese, softened",
+    "Filling: ½ cup sugar",
+    "Filling: ½ tsp. vanilla",
+    "Filling: 2 eggs",
+    "Topping: ⅓ cup sugar",
+    "Topping: 1 tsp. ground cinnamon",
+    "Topping: ¼ cup sliced almonds"
+   ],
+   "steps": [
+    "In a bowl beat the first ⅓ cup sugar, margarine or butter, shortening and ¼ teaspoon vanilla on medium speed of a mixer till combined. Blend in flour + salt till crumbly. Pat onto the bottom of a 9\" springform pan. Set aside.",
+    "Place apple slices in a single layer in a shallow baking pan. Cover with foil. Bake in a 400° oven for 15 min.",
+    "Meanwhile, for filling, in a large bowl beat the cream cheese, the ½ cup sugar and the ½ tsp vanilla with an mixer till fluffy. Add the eggs all at once, beating on low speed just till combined. Pour into dough-lined pan.",
+    "Arrange warm apple slices atop filling. Combine the remaining ⅓ cup sugar and cinnamon. Sprinkle filling with sugar mixture and almonds.",
+    "Bake in a 400° oven for 40 min or till golden. Cool. Remove sides + place cake on a serving plate. Cover, chill 4 to 24 h before serving."
+   ],
+   "notes": "",
+   "pages": [
+    "b:6b7b56e0f46160e9",
+    "b:27b1b73b068c918d"
+   ],
+   "order": 99
   }
  ],
  "fixes": [
