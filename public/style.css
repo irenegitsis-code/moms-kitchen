@@ -416,3 +416,7 @@ h1,h2,h3{letter-spacing:-.01em}
 .zv-bar button{min-width:64px;height:58px;border-radius:999px;border:0;background:#fffaf0;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700;padding:0 20px}
 .zv-bar .zv-close{background:var(--yellow)}
 .zv-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;padding:9px 16px;border-radius:999px;font-size:15px;pointer-events:none;white-space:nowrap}
+
+.mine-lock{display:inline-flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:15px;font-weight:600}
+.mine-lock svg{flex:none;color:var(--accent)}
+.mine-head{justify-content:space-between;align-items:center;gap:12px}

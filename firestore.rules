@@ -42,6 +42,25 @@ service cloud.firestore {
         || (family() && request.resource.data.email == request.auth.token.email.lower() && name != 'Mama');
       allow update, delete: if mama();
     }
+    // "My Kitchen": Lydia, Irene and Daphne each have a private cookbook.
+    // Only the person who saved a recipe (or photo) can ever read, change or delete it.
+    function girl() {
+      return family() && request.auth.token.email.lower() in [
+        'lydiagitsis@gmail.com', 'irenegitsis@gmail.com', 'daphnegitsis@gmail.com'
+      ];
+    }
+    function owns() { return girl() && resource.data.owner == request.auth.token.email.lower(); }
+    function claims() { return girl() && request.resource.data.owner == request.auth.token.email.lower(); }
+    match /mine/{id} {
+      allow read, delete: if owns();
+      allow create: if claims();
+      allow update: if owns() && claims();
+    }
+    match /myimages/{id} {
+      allow read, delete: if owns();
+      allow create: if claims();
+      allow update: if owns() && claims();
+    }
     match /comments/{id} { allow read, write: if family(); }
     match /cooked/{id}   { allow read, write: if family(); }
     match /images/{id}   { allow read, write: if family(); }

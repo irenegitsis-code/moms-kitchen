@@ -44,7 +44,7 @@ const ICON = {
   cart: '<path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
   people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 15c3 0 6 2 6 5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12l5 5 9-10"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', users: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
   pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-2 1-3M14 6c0-1 1-2 1-3"/>',
@@ -190,6 +190,19 @@ const emailOf = n => whoMap[whoId(n)] || "";
 const me = () => { const m = family.members.find(x => emailOf(x.name) === myEmail); return m || null; };
 const dn = n => n === "Mama" ? "Mom" : n;
 const isBoss = () => me()?.name === "Mama";
+/* "My Kitchen": a private cookbook for the girls. Each one only ever sees her own recipes (also locked in the database rules). */
+const GIRLS = ["lydiagitsis@gmail.com", "irenegitsis@gmail.com", "daphnegitsis@gmail.com"];
+const isGirl = () => GIRLS.includes(myEmail);
+let myRecipes = [], mineUnsub = null, mineBlocked = false;
+function syncMine() {
+  if (mineUnsub) { mineUnsub(); mineUnsub = null; }
+  myRecipes = []; mineBlocked = false;
+  if (!isGirl()) return;
+  mineUnsub = onSnapshot(query(collection(db, "mine"), where("owner", "==", myEmail)), s => {
+    mineBlocked = false; myRecipes = s.docs.map(d => ({ ...d.data(), id: d.id, mine: true })); renderShell();
+    if (["mine", "mrecipe"].includes(route().name)) render();
+  }, e => { mineBlocked = e?.code === "permission-denied"; if (["mine", "mrecipe"].includes(route().name)) render(); });
+}
 const meName = () => me()?.name || "";
 const canAdd = () => !me() || me().name === "Mama";
 const onlyMom = () => toast("Only Mom can add or change recipes");
@@ -204,7 +217,7 @@ async function loadImg(id, small = false) {
   if (!id) return "";
   if (isB(id)) return `img/${id.slice(2).replace(/[^a-f0-9]/g, "")}${small ? "-t" : ""}.jpg?v=3`;
   if (imgCache.has(id)) return imgCache.get(id);
-  const p = getDoc(doc(db, "images", id)).then(s => s.exists() ? String(s.data().data || "") : "").catch(() => "");
+  const p = getDoc(doc(db, String(id).startsWith("m-") ? "myimages" : "images", id)).then(s => s.exists() ? String(s.data().data || "") : "").catch(() => "");
   imgCache.set(id, p);
   return p;
 }
@@ -231,10 +244,10 @@ async function shrink(file, max, maxBytes = 650000) {
   }
   return out;
 }
-async function saveImage(file, max = 1600) {
+async function saveImage(file, max = 1600, priv = false) {
   const data = await shrink(file, max);
-  const id = newId();
-  await setDoc(doc(db, "images", id), { data, created: Date.now() });
+  const id = (priv ? "m-" : "") + newId();
+  await setDoc(doc(db, priv ? "myimages" : "images", id), priv ? { data, owner: myEmail, created: Date.now() } : { data, created: Date.now() });
   imgCache.set(id, Promise.resolve(data));
   return id;
 }
@@ -309,6 +322,7 @@ function denied() {
 /* ---------- data ---------- */
 function start() {
   loaded = false; familyLoaded = false; whoAsked = false; whoLoaded = false; seedLoaded = false; whoMap = {}; render();
+  syncMine(); unsubs.push(() => { if (mineUnsub) { mineUnsub(); mineUnsub = null; } myRecipes = []; });
   unsubs.push(onSnapshot(collection(db, "recipes"), s => {
     dbRecipes = s.docs.map(d => ({ ...d.data(), id: d.id })); rebuildRecipes(); loaded = true; syncLoves(); renderShell(); refresh(); maybeSeed();
   }, e => { if (e.code === "permission-denied") denied(); else toast("Can't reach the recipes right now."); }));
@@ -440,8 +454,10 @@ const NAV = [
 ];
 function renderShell() {
   const r = route().name;
-  const counts = { recipes: recipes.length, paper: recipes.filter(x => x.source === "paper").length, web: recipes.filter(x => x.source === "web").length, fav: recipes.filter(isFav).length };
-  $("#sideNav").innerHTML = NAV.map(([k, label, icon]) => `<a href="#${k}" ${r === k ? 'aria-current="page"' : ""}>${ic(icon, 20)}<span>${label}</span><span class="count">${counts[k] ?? ""}</span></a>`).join("")
+  const counts = { recipes: recipes.length, paper: recipes.filter(x => x.source === "paper").length, web: recipes.filter(x => x.source === "web").length, fav: recipes.filter(isFav).length, mine: myRecipes.length };
+  const nav = isGirl() ? [...NAV.slice(0, 5), ["mine", "My Kitchen", "pot"], ...NAV.slice(5)] : NAV;
+  const cur = { mrecipe: "mine", medit: "mine", mnew: "mine" }[r] || r;
+  $("#sideNav").innerHTML = nav.map(([k, label, icon]) => `<a href="#${k}" ${cur === k ? 'aria-current="page"' : ""}${k === "mine" ? ' class="mine-link"' : ""}>${ic(icon, 20)}<span>${label}</span><span class="count">${counts[k] ?? ""}</span></a>`).join("")
     + `<a href="#" id="signout">${ic("out", 20)}<span>Sign out${meName() ? ` (${esc(dn(meName()))})` : ""}</span></a>`;
   $("#signout").onclick = e => { e.preventDefault(); signOut(auth); };
   $("#sidePhoto").innerHTML = family.photo ? `<img alt="Our family" data-img="${esc(family.photo)}">` : `<span class="ph">Tap to add a family photo</span>`;
@@ -471,16 +487,16 @@ function route() {
 let lastRoute = route().name;
 addEventListener("hashchange", () => {
   const n = route().name;
-  if (n !== lastRoute && !["recipe", "edit", "new"].includes(n) && !["recipe", "edit", "new"].includes(lastRoute)) filter = { q: "", cat: "", who: "", occ: "" };
+  if (n !== lastRoute && !["recipe", "edit", "new", "mrecipe", "medit", "mnew"].includes(n) && !["recipe", "edit", "new", "mrecipe", "medit", "mnew"].includes(lastRoute)) filter = { q: "", cat: "", who: "", occ: "" };
   if (!n.endsWith("-preview") && previewLetters) { previewLetters = null; previewKind = ""; letterIdx = 0; hbdShown = false; }
   lastRoute = n; render(); renderShell(); scrollTo(0, 0);
 });
-function refresh() { const n = route().name; if (n === "edit" || n === "new" || !$("#ov").hidden && $("#box").dataset.keep) return; render(); }
+function refresh() { const n = route().name; if (["edit", "new", "medit", "mnew"].includes(n) || !$("#ov").hidden && $("#box").dataset.keep) return; render(); }
 function render() {
   clearInterval(slideTimer);
-  const r = route(), v = $("#view");
+  const r = route(), v = $("#view"); v.onclick = null;
   if (!loaded && r.name !== "family") { v.innerHTML = `<div class="empty"><div class="spin"></div><h2>Warming up the kitchen…</h2></div>`; return; }
-  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true), paper: () => viewList("Mom's handwritten", x => x.source === "paper"), web: () => viewList("From the internet", x => x.source === "web"), fav: () => viewList("My favourites", isFav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview, "christmas-preview": viewChristmasPreview };
+  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true), paper: () => viewList("Mom's handwritten", x => x.source === "paper"), web: () => viewList("From the internet", x => x.source === "web"), fav: () => viewList("My favourites", isFav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, mine: viewMine, mrecipe: viewMyRecipe, medit: viewEdit, mnew: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview, "christmas-preview": viewChristmasPreview };
   (views[r.name] || viewHome)(r);
   hydrateImages(v);
 }
@@ -542,9 +558,10 @@ const sorted = list => filter.q.trim()
   ? list.map(r => [searchScore(r, filter.q), r]).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).map(x => x[1])
   : list.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
 function suggest(q, box, input) {
-  const hits = q.trim() ? recipes.map(r => [searchScore(r, q), r]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).slice(0, 7).map(x => x[1]) : [];
+  const mineMode = route().name === "mine", pre = mineMode ? "#mrecipe/" : "#recipe/";
+  const hits = q.trim() ? (mineMode ? myRecipes : recipes).map(r => [searchScore(r, q), r]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).slice(0, 7).map(x => x[1]) : [];
   box.hidden = !hits.length; input.setAttribute("aria-expanded", String(!!hits.length));
-  box.innerHTML = hits.map((r, i) => `<a role="option" href="#recipe/${encodeURIComponent(r.id)}" data-i="${i}" style="--cat:${cat(r.category).c}">${ic("search", 17)}<span class="st">${esc(r.title || "Untitled")}</span><span class="sk">${esc(cat(r.category).k)}</span></a>`).join("");
+  box.innerHTML = hits.map((r, i) => `<a role="option" href="${pre}${encodeURIComponent(r.id)}" data-i="${i}" style="--cat:${cat(r.category).c}">${ic("search", 17)}<span class="st">${esc(r.title || "Untitled")}</span><span class="sk">${esc(cat(r.category).k)}</span></a>`).join("");
 }
 function bindFilters(rerender) {
   const q = $("#q"), sg = $("#sugg");
@@ -676,6 +693,64 @@ function viewList(title, pred) {
   <div id="res">${results(list, recipes.length ? "No recipe matches here." : "Add the first recipe and it shows up here.")}</div>`;
   bindFilters(soft => { if (soft) { $("#res").innerHTML = results(sorted(recipes.filter(pred).filter(matches)), "No recipe matches here."); hydrateImages($("#res")); } else render(); });
   const cw = $("#clearWho"); if (cw) cw.onclick = () => { filter.who = ""; render(); };
+}
+/* ---------- My Kitchen (private) ---------- */
+const mcard = r => card(r).replace('href="#recipe/', 'href="#mrecipe/').replace("On Mom's handwritten page", "On the photo");
+function mineList() { return sorted(myRecipes.filter(r => (!filter.cat || r.category === filter.cat) && (!filter.q.trim() || searchScore(r, filter.q) > 0))); }
+function mineResults() {
+  const list = mineList();
+  if (mineBlocked) return `<div class="empty"><h2>Almost ready</h2><p>My Kitchen still needs a one-time setup step from Irene. After that, your recipes can be saved here.</p></div>`;
+  if (!myRecipes.length) return `<div class="empty"><h2>Your own little cookbook</h2><p>Save the recipes you love here: a photo of a recipe, a link from a website, or type it in yourself.</p><button class="btn olive" type="button" data-madd>+ Add your first recipe</button></div>`;
+  if (!list.length) return `<div class="empty"><h2>Nothing found</h2><p>No recipe of yours matches.</p></div>`;
+  return `<div class="grid">${list.map(mcard).join("")}</div>`;
+}
+function viewMine() {
+  if (!isGirl()) { location.hash = "#home"; return; }
+  $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<h1>My Kitchen</h1></div>${searchBox()}</div>
+  <div class="row mine-head"><p class="mine-lock">${ic("lock", 18)}Only you can see these recipes. Not Mom, not your sisters.</p><button class="btn olive" type="button" data-madd>${ic("plus", 18, 2.6)}Add a recipe</button></div>
+  ${filter.cat || filter.q ? `<div class="row"><button class="btn small olive" type="button" id="clearF">${ic("close", 16, 2.6)}Show all again</button></div>` : ""}
+  <div class="chips scroll" id="cats"><button class="chip" type="button" data-cat="" aria-pressed="${!filter.cat}"><span class="dot" style="background:var(--accent)"></span>All</button>${CATS.filter(c => c.k !== "Other").map(c => `<button class="chip" type="button" data-cat="${c.k}" aria-pressed="${filter.cat === c.k}"><span class="dot" style="background:${c.c}"></span>${c.k}</button>`).join("")}</div>
+  <div id="res">${mineResults()}</div>`;
+  bindFilters(soft => { if (soft) { $("#res").innerHTML = mineResults(); hydrateImages($("#res")); } else render(); });
+  $("#view").onclick = e => { if (e.target.closest("[data-madd]")) addDialog(true); };
+}
+function viewMyRecipe({ id }) {
+  $("#view").onclick = null;
+  if (!isGirl()) { location.hash = "#home"; return; }
+  const r = myRecipes.find(x => x.id === id);
+  if (!r) { $("#view").innerHTML = `<div class="empty">${mineBlocked || myRecipes.length || !mineUnsub ? "" : `<div class="spin"></div>`}<h2>This recipe isn't here</h2><p><a class="btn olive" href="#mine">Back to My Kitchen</a></p></div>`; return; }
+  const c = cat(r.category), pages = arr(r.pages), ings = arr(r.ingredients), steps = arr(r.steps);
+  if (!pages.length && recipeTab === "pages") recipeTab = "ing";
+  $("#view").innerHTML = `<div class="recipe">
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div class="row"><a class="btn small ghost" href="#mine">${ic("back", 18)}My Kitchen</a></div>
+    ${webImg(r, "rimg")}
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${r.source === "paper" ? "Photo of a recipe" : srcLabel(r)}</span>
+      <h1>${esc(r.title || "Untitled")}</h1>
+      <div class="facts">
+        <span class="fact" style="background:#ece0c9">${ic("clock", 20)}${esc(r.time || "–")}</span>
+        <span class="fact" style="background:#e3e6d0">${ic("users", 20)}${r.servings ? "Serves " + esc(r.servings) : "–"}</span>
+        <span class="fact" style="background:${c.fact}">${ic("pot", 20)}${esc(c.k)}</span>
+      </div>
+      <p class="mine-lock">${ic("lock", 18)}Only you can see this recipe.</p>
+      ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic("globe", 18)}Open the website</a>` : ""}
+      <div class="row"><a class="btn small" href="#medit/${encodeURIComponent(r.id)}">${ic("pen", 18)}Edit</a><button class="btn small danger" id="del" type="button">${ic("trash", 18)}Delete</button></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    ${pages.length ? `<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="ing" aria-selected="${recipeTab === "ing"}">Recipe</button><button type="button" role="tab" data-tab="pages" aria-selected="${recipeTab === "pages"}">Photo${pages.length > 1 ? "s" : ""}</button></div>` : ""}
+    ${recipeTab === "pages" ? `<div class="pages">${pages.map(p => `<button type="button" data-big="${esc(p)}" style="border:0;padding:0;background:none"><img alt="Recipe page" data-img="${esc(p)}"></button>`).join("")}</div>` : `
+      ${ings.length ? `<h2>Ingredients</h2><ul class="ings" id="ings">${ings.map((t, i) => `<li data-k="${i}" class="${ticked.has(r.id + ":" + i) ? "done" : ""}"><span class="tick">${ic("check", 15, 3)}</span><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
+      ${steps.length ? `<h2>How to make it</h2><ol class="steps">${steps.map(t => `<li><span>${esc(t)}</span></li>`).join("")}</ol>` : ""}
+      ${r.notes ? `<div class="note"><div class="label">My note</div><div>${esc(r.notes)}</div></div>` : ""}
+      ${!ings.length && !steps.length && !r.notes ? `<div class="empty"><p>${pages.length ? "This recipe is on the photo. Tap “Photo” above." : "Nothing written down yet."}</p><a class="btn small" href="#medit/${encodeURIComponent(r.id)}">Add ingredients and steps</a></div>` : ""}`}
+    ${r.story ? `<div class="story"><div class="label">The story behind it</div><p>${esc(r.story)}</p></div>` : ""}
+  </div></div>`;
+  $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { recipeTab = b.dataset.tab; render(); });
+  const il = $("#ings"); if (il) il.onclick = e => { const li = e.target.closest("li"); if (!li) return; const k = r.id + ":" + li.dataset.k; ticked.has(k) ? ticked.delete(k) : ticked.add(k); li.classList.toggle("done"); };
+  $("#view").querySelectorAll("[data-big]").forEach(b => b.onclick = async () => { const src = await loadImg(b.dataset.big); if (!okSrc(src)) return; zoomView(src); });
+  $("#del").onclick = async () => { if (await ask("Delete this recipe?", `“${r.title || "Untitled"}” will be gone from My Kitchen.`, "Delete")) { await deleteDoc(doc(db, "mine", r.id)).catch(() => toast("Couldn't delete.")); for (const p of pages) if (String(p).startsWith("m-")) deleteDoc(doc(db, "myimages", p)).catch(() => { }); location.hash = "#mine"; } };
 }
 function viewRecipe({ id }) {
   const r = recipes.find(x => x.id === id);
@@ -1067,19 +1142,20 @@ async function scanInto(d, blobs) {
 }
 
 /* ---------- add / edit ---------- */
-function addDialog() {
-  if (!canAdd()) return onlyMom();
-  open(`<h2>Add a recipe</h2><div class="choice">
-    <button class="add pink" type="button" data-new="paper">${ic("camera", 30)}<span><b>Photo of a paper recipe</b><span>Keep the original page</span></span></button>
+function addDialog(mine = false) {
+  if (mine ? !isGirl() : !canAdd()) return onlyMom();
+  open(`<h2>${mine ? "Add to My Kitchen" : "Add a recipe"}</h2>${mine ? `<p class="muted" style="margin:-4px 0 4px">Only you will see it.</p>` : ""}<div class="choice">
+    <button class="add pink" type="button" data-new="paper">${ic("camera", 30)}<span><b>Photo of a paper recipe</b><span>${mine ? "Keep the page as a photo" : "Keep the original page"}</span></span></button>
     <button class="add sky" type="button" data-new="web">${ic("globe", 30)}<span><b>From a website</b><span>Paste the link and recipe</span></span></button>
     <button class="add yellow" type="button" data-new="own">${ic("pen", 30)}<span><b>Type it myself</b><span>Write a new one</span></span></button></div>
     <button class="btn ghost wide" type="button" id="cx">Cancel</button>`);
-  $("#box").querySelectorAll("[data-new]").forEach(b => b.onclick = () => { close(); startNew(b.dataset.new); });
+  $("#box").querySelectorAll("[data-new]").forEach(b => b.onclick = () => { close(); startNew(b.dataset.new, mine); });
   $("#cx").onclick = close;
 }
-function startNew(kind) {
-  if (!canAdd()) return onlyMom();
-  draft = { source: kind, category: "Other", pages: [], lovedBy: [], occasions: [] };
+function startNew(kind, mine = false) {
+  if (mine ? !isGirl() : !canAdd()) return onlyMom();
+  draft = { source: kind, category: "Other", pages: [], lovedBy: [], occasions: [], mine };
+  const to = mine ? "mnew" : "new";
   if (kind === "paper") {
     pickFiles(true, async files => {
       let imgs = files;
@@ -1087,28 +1163,30 @@ function startNew(kind) {
       if (!imgs.length) return;
       await addPages(imgs);
       await scanInto(draft, imgs);
-      location.hash = "#new"; if (route().name === "new") render();
+      location.hash = "#" + to; if (route().name === to) render();
     });
     return;
   }
-  location.hash = "#new";
+  location.hash = "#" + to;
 }
 let pickCb = null;
 function pickFiles(multi, cb) { pickCb = cb; const el = multi ? $("#filesIn") : $("#fileIn"); el.value = ""; el.click(); }
 ["#fileIn", "#filesIn"].forEach(s => $(s).addEventListener("change", e => { const f = [...e.target.files]; if (f.length && pickCb) { const cb = pickCb; pickCb = null; cb(f); } }));
 async function addPages(files) {
   busy(files.length > 1 ? "Saving the photos…" : "Saving the photo…");
-  try { for (const f of files) draft.pages.push(await saveImage(f, 1700)); }
+  try { for (const f of files) draft.pages.push(await saveImage(f, 1700, !!draft.mine)); }
   catch { toast("A photo couldn't be saved."); }
   unbusy();
 }
 function viewEdit({ name, id }) {
-  if (!canAdd()) { onlyMom(); location.hash = "#home"; return; }
-  if (name === "edit" && (!draft || draft.id !== id)) { const r = recipes.find(x => x.id === id); if (!r) { location.hash = "#home"; return; } draft = { ...r, pages: arr(r.pages), lovedBy: arr(r.lovedBy) }; }
-  if (!draft) { location.hash = "#home"; return; }
+  const mineMode = name === "mnew" || name === "medit", home = mineMode ? "#mine" : "#home", rbase = mineMode ? "#mrecipe/" : "#recipe/";
+  if (mineMode ? !isGirl() : !canAdd()) { if (!mineMode) onlyMom(); location.hash = "#home"; return; }
+  if ((name === "edit" || name === "medit") && (!draft || draft.id !== id)) { const r = (mineMode ? myRecipes : recipes).find(x => x.id === id); if (!r) { location.hash = home; return; } draft = { ...r, pages: arr(r.pages), lovedBy: arr(r.lovedBy), mine: mineMode }; }
+  if (!draft || !!draft.mine !== mineMode) { location.hash = home; return; }
   const d = draft;
+  const back = d.id ? rbase + encodeURIComponent(d.id) : home;
   $("#view").innerHTML = `<div class="form">
-    <div class="row"><a class="icon-btn" href="${d.id ? "#recipe/" + encodeURIComponent(d.id) : "#home"}" aria-label="Back">${ic("back")}</a><h1>${d.id ? "Edit recipe" : d.source === "paper" ? "Mom's paper recipe" : d.source === "web" ? "Recipe from a website" : "New recipe"}</h1></div>
+    <div class="row"><a class="icon-btn" href="${back}" aria-label="Back">${ic("back")}</a><h1>${d.id ? "Edit recipe" : d.source === "paper" ? (mineMode ? "Paper recipe" : "Mom's paper recipe") : d.source === "web" ? "Recipe from a website" : "New recipe"}</h1></div>
     ${d.msg ? `<p class="status-msg">${esc(d.msg)}</p>` : ""}
     ${d.source === "paper" || d.pages.length ? `<div><div class="label" style="color:var(--muted)">Photos of the page</div><div class="thumbs" id="thumbs">${d.pages.map((p, i) => `<div class="thumb"><img alt="Page ${i + 1}" data-img="${esc(p)}"><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn small" id="morePages" type="button">${ic("camera", 18)}${d.pages.length ? "Add another page" : "Take a photo"}</button>${d.pages.length ? `<button class="btn small" id="rescan" type="button">${ic("search", 18)}Read the page again</button>` : ""}</div></div>` : ""}
@@ -1117,13 +1195,14 @@ function viewEdit({ name, id }) {
       <div id="fImg">${d.image ? `<div class="thumbs"><div class="thumb" style="width:160px;height:110px"><img alt="Picture from the website" src="${esc(d.image)}" referrerpolicy="no-referrer"><button type="button" id="rmImg" aria-label="Remove picture">✕</button></div></div>` : ""}</div>` : ""}
     <label>Name of the recipe<input id="fT" value="${esc(d.title)}" placeholder="Grandma's lentil soup"></label>
     <div><div class="label" style="color:var(--muted)">Kind of dish</div><div class="catpick" id="fC">${CATS.map(c => `<button class="chip" type="button" data-cat="${c.k}" aria-pressed="${d.category === c.k}"><span class="dot" style="background:${c.c}"></span>${c.k}</button>`).join("")}</div></div>
-    <div><div class="label" style="color:var(--muted)">Occasions <small style="text-transform:none;letter-spacing:0">Optional, tap all that fit</small></div><div class="catpick" id="fO">${OCCASIONS.map(o => `<button class="chip plain" type="button" data-occ="${esc(o)}" aria-pressed="${arr(d.occasions).includes(o)}">${esc(o)}</button>`).join("")}</div></div>
+    <div${mineMode ? " hidden" : ""}><div class="label" style="color:var(--muted)">Occasions <small style="text-transform:none;letter-spacing:0">Optional, tap all that fit</small></div><div class="catpick" id="fO">${OCCASIONS.map(o => `<button class="chip plain" type="button" data-occ="${esc(o)}" aria-pressed="${arr(d.occasions).includes(o)}">${esc(o)}</button>`).join("")}</div></div>
     <div class="two"><label>Time<input id="fTi" value="${esc(d.time)}" placeholder="45 min"></label><label>Serves<input id="fS" value="${esc(d.servings)}" placeholder="4" inputmode="numeric"></label></div>
     <label>Ingredients <small>${d.source === "paper" ? "Optional, but makes the recipe searchable. One per line." : "One per line."}</small><textarea id="fI" placeholder="250 g red lentils&#10;1 onion">${esc(arr(d.ingredients).join("\n"))}</textarea></label>
     <label>How to make it <small>One step per line.${d.source === "paper" ? " Optional." : ""}</small><textarea id="fSt">${esc(arr(d.steps).join("\n"))}</textarea></label>
     <label>The story behind it <small>Optional. Who taught it, when it's cooked, a memory.</small><textarea id="fStory" style="min-height:90px" placeholder="From Grandma. Always on Christmas Eve.">${esc(d.story)}</textarea></label>
-    <label>Mom's note <small>Optional. A tip or a change.</small><textarea id="fN" style="min-height:90px">${esc(d.notes)}</textarea></label>
-    <div class="row"><button class="btn olive" id="save" type="button">Save recipe</button><a class="btn ghost" href="${d.id ? "#recipe/" + encodeURIComponent(d.id) : "#home"}">Cancel</a></div>
+    <label>${mineMode ? "My note" : "Mom's note"} <small>Optional. A tip or a change.</small><textarea id="fN" style="min-height:90px">${esc(d.notes)}</textarea></label>
+    ${mineMode ? `<p class="mine-lock">${ic("lock", 18)}Only you can see this recipe.</p>` : ""}
+    <div class="row"><button class="btn olive" id="save" type="button">Save recipe</button><a class="btn ghost" href="${back}">Cancel</a></div>
   </div>`;
   const grab = () => {
     Object.assign(d, { title: $("#fT").value.trim(), time: $("#fTi").value.trim(), servings: $("#fS").value.trim(), ingredients: lines($("#fI").value), steps: lines($("#fSt").value), notes: $("#fN").value.trim(), story: $("#fStory").value.trim() });
@@ -1169,9 +1248,10 @@ function viewEdit({ name, id }) {
     if (!d.title) { $("#fT").focus(); $("#fT").placeholder = "Please give the recipe a name"; toast("Please give the recipe a name"); return; }
     const id = d.id || newId();
     const data = { title: d.title, category: d.category || "Other", time: d.time || "", servings: d.servings || "", ingredients: arr(d.ingredients), steps: arr(d.steps), notes: d.notes || "", story: d.story || "", url: safeUrl(d.url), image: /^https:\/\//i.test(d.image || "") ? d.image : "", source: d.source || "own", pages: arr(d.pages), lovedBy: arr(d.lovedBy), occasions: arr(d.occasions).filter(o => OCCASIONS.includes(o)), fav: !!d.fav, addedBy: d.addedBy || meName(), created: d.created || Date.now(), updated: Date.now() };
+    if (mineMode) { data.owner = myEmail; data.addedBy = meName(); data.lovedBy = []; data.fav = false; data.occasions = []; }
     busy("Saving…");
-    try { await setDoc(doc(db, "recipes", id), data); unbusy(); draft = null; recipeTab = "ing"; location.hash = "#recipe/" + encodeURIComponent(id); toast("Saved to the family cookbook ♡"); }
-    catch (e) { unbusy(); toast(e?.code === "permission-denied" ? "Only Mom can add or change recipes" : "Couldn't save. Check the internet and try again."); }
+    try { await setDoc(doc(db, mineMode ? "mine" : "recipes", id), data); unbusy(); draft = null; recipeTab = "ing"; location.hash = rbase + encodeURIComponent(id); toast(mineMode ? "Saved to My Kitchen. Only you can see it." : "Saved to the family cookbook ♡"); }
+    catch (e) { unbusy(); toast(e?.code === "permission-denied" ? (mineMode ? "My Kitchen isn't switched on yet. Irene needs to do the one-time setup." : "Only Mom can add or change recipes") : "Couldn't save. Check the internet and try again."); }
   };
 }
 
