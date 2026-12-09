@@ -44,7 +44,7 @@ const ICON = {
   cart: '<path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
   people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 15c3 0 6 2 6 5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12l5 5 9-10"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', users: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
   pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-2 1-3M14 6c0-1 1-2 1-3"/>',
@@ -723,7 +723,7 @@ function viewRecipe({ id }) {
   $("#fav").onclick = () => toggleFav(r);
   $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { recipeTab = b.dataset.tab; render(); });
   const il = $("#ings"); if (il) il.onclick = e => { const li = e.target.closest("li"); if (!li) return; const k = r.id + ":" + li.dataset.k; ticked.has(k) ? ticked.delete(k) : ticked.add(k); li.classList.toggle("done"); };
-  $("#view").querySelectorAll("[data-big]").forEach(b => b.onclick = async () => { const src = await loadImg(b.dataset.big); if (!okSrc(src)) return; open(`<img class="big-img" alt="Original recipe page" src="${src}"><div class="row" style="margin-top:14px;justify-content:center"><button class="btn" type="button" id="bx">Close</button></div>`); $("#bx").onclick = close; });
+  $("#view").querySelectorAll("[data-big]").forEach(b => b.onclick = async () => { const src = await loadImg(b.dataset.big); if (!okSrc(src)) return; zoomView(src); });
   $("#cookedIt").onclick = () => cookedDialog(r);
   const rp = $("#rposts"); if (rp) bindPosts(rp);
   $("#cform").onsubmit = async e => {
@@ -1300,6 +1300,49 @@ async function squareCrop(file) {
 
 /* ---------- dialogs ---------- */
 let busyOn = false;
+/* ---------- full-screen page viewer with zoom (pinch, double tap, + / − buttons, mouse wheel) ---------- */
+function zoomView(src) {
+  const el = document.createElement("div");
+  el.className = "zv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Recipe page");
+  el.innerHTML = `<div class="zv-stage"><img alt="Original recipe page" draggable="false"></div>
+    <div class="zv-bar"><button type="button" data-z="out" aria-label="Zoom out">${ic("minus", 26, 2.6)}</button><button type="button" data-z="in" aria-label="Zoom in">${ic("plus", 26, 2.6)}</button><button type="button" class="zv-close" data-z="close">${ic("close", 22, 2.6)}Close</button></div>
+    <div class="zv-hint">Pinch with two fingers or tap twice to zoom in</div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+  const stage = el.querySelector(".zv-stage"), img = el.querySelector("img");
+  let s = 1, tx = 0, ty = 0, w0 = 0, h0 = 0;
+  const MAX = 6;
+  const apply = () => { img.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; };
+  const clamp = () => {
+    const sw = stage.clientWidth, sh = stage.clientHeight, w = w0 * s, h = h0 * s;
+    tx = w <= sw ? (sw - w) / 2 : Math.min(0, Math.max(sw - w, tx));
+    ty = h <= sh ? (sh - h) / 2 : Math.min(0, Math.max(sh - h, ty));
+  };
+  const fit = () => {
+    const sw = stage.clientWidth, sh = stage.clientHeight, f = Math.min(sw / img.naturalWidth, sh / img.naturalHeight);
+    w0 = img.naturalWidth * f; h0 = img.naturalHeight * f; img.style.width = w0 + "px"; img.style.height = h0 + "px";
+    s = 1; clamp(); apply();
+  };
+  const zoomAt = (ns, px, py) => { ns = Math.min(MAX, Math.max(1, ns)); tx = px - (px - tx) * (ns / s); ty = py - (py - ty) * (ns / s); s = ns; clamp(); apply(); };
+  const center = () => [stage.clientWidth / 2, stage.clientHeight / 2];
+  img.onload = fit; img.src = src;
+  const onResize = () => fit(); window.addEventListener("resize", onResize);
+  const done = () => { window.removeEventListener("resize", onResize); window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; el.remove(); };
+  const onKey = e => { if (e.key === "Escape") done(); else if (e.key === "+" || e.key === "=") zoomAt(s * 1.5, ...center()); else if (e.key === "-") zoomAt(s / 1.5, ...center()); };
+  window.addEventListener("keydown", onKey);
+  el.querySelector(".zv-bar").onclick = e => { const b = e.target.closest("[data-z]"); if (!b) return; const z = b.dataset.z; if (z === "close") done(); else { el.querySelector(".zv-hint").hidden = true; zoomAt(z === "in" ? s * 1.6 : s / 1.6, ...center()); img.classList.add("anim"); setTimeout(() => img.classList.remove("anim"), 220); } };
+  const pts = new Map(); let last = null, pinch = null, lastTap = 0, moved = false;
+  const pos = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  stage.addEventListener("pointerdown", e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, pos(e)); moved = false; el.querySelector(".zv-hint").hidden = true;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s }; } else last = pos(e); });
+  stage.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const p = pos(e); pts.set(e.pointerId, p);
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt(pinch.s * d / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); moved = true; }
+    else if (pts.size === 1 && last) { const dx = p[0] - last[0], dy = p[1] - last[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; tx += dx; ty += dy; last = p; clamp(); apply(); } });
+  const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (pts.size < 2) pinch = null; last = pts.size === 1 ? [...pts.values()][0] : null;
+    if (!moved && p && pts.size === 0) { const now = Date.now(); if (now - lastTap < 320) { img.classList.add("anim"); zoomAt(s > 1.05 ? 1 : 2.5, ...p); setTimeout(() => img.classList.remove("anim"), 220); lastTap = 0; } else lastTap = now; } };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  stage.addEventListener("wheel", e => { e.preventDefault(); zoomAt(s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), ...pos(e)); }, { passive: false });
+  el.querySelector(".zv-close").focus();
+}
 function open(html) { $("#box").innerHTML = html; delete $("#box").dataset.keep; $("#ov").hidden = false; const f = $("#box").querySelector("button,input"); f && f.focus(); }
 function close() { $("#ov").hidden = true; $("#box").innerHTML = ""; delete $("#box").dataset.keep; }
 $("#ov").addEventListener("click", e => { if (e.target.id === "ov" && !busyOn) close(); });

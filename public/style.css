@@ -407,3 +407,12 @@ h1,h2,h3{letter-spacing:-.01em}
 
 .member.is-me{border:2px solid var(--accent)}
 .tapnote{font-size:12px;color:var(--muted);margin-top:-6px}
+
+.zv{position:fixed;inset:0;z-index:200;background:#1f1d18f2;display:flex;flex-direction:column}
+.zv-stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab}
+.zv-stage img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;border-radius:6px;box-shadow:0 10px 40px #0008}
+.zv-stage img.anim{transition:transform .2s ease}
+.zv-bar{display:flex;gap:12px;justify-content:center;padding:14px 14px calc(18px + var(--safe-b,0px))}
+.zv-bar button{min-width:64px;height:58px;border-radius:999px;border:0;background:#fffaf0;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700;padding:0 20px}
+.zv-bar .zv-close{background:var(--yellow)}
+.zv-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;padding:9px 16px;border-radius:999px;font-size:15px;pointer-events:none;white-space:nowrap}
