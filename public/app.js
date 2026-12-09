@@ -44,7 +44,7 @@ const ICON = {
   cart: '<path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
   people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 15c3 0 6 2 6 5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12l5 5 9-10"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', users: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
   pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-2 1-3M14 6c0-1 1-2 1-3"/>',
@@ -184,6 +184,9 @@ let loaded = false, familyLoaded = false, draft = null, filter = { q: "", cat: "
 let myEmail = "", whoAsked = false, whoMap = {}, whoLoaded = false, slideTimer = null, slideIdx = 0;
 const imgCache = new Map();
 const unsubs = [];
+/* a link shared to the app from TikTok or Instagram (Android "Share" menu) */
+let pendingShare = (() => { const q = new URLSearchParams(location.search), t = [q.get("url"), q.get("text"), q.get("title")].join(" "); return (t.match(/https?:\/\/[^\s"'<>]+/) || [""])[0]; })();
+if (location.search) history.replaceState(null, "", location.pathname + (location.hash || "#home"));
 
 const whoId = n => String(n).replace(/\//g, "-");
 const emailOf = n => whoMap[whoId(n)] || "";
@@ -469,6 +472,7 @@ function renderShell() {
   document.querySelectorAll("#side [data-action=add], .bottom .plus").forEach(b => b.hidden = !canAdd());
   $("#bottom").style.gridTemplateColumns = canAdd() ? "" : "repeat(4,minmax(0,1fr))";
   hydrateImages($("#side"));
+  handleShare();
 }
 document.addEventListener("click", e => {
   if (e.target.closest("[data-action=add]")) { closeMenu(); addDialog(); }
@@ -509,7 +513,7 @@ function chips() {
   ${filter.occ || filter.cat || filter.q ? `<div class="row"><button class="btn small olive" type="button" id="clearF">${ic("close", 16, 2.6)}Show all recipes again</button><span class="muted" style="font-size:15px">Showing: ${esc([filter.q && `“${filter.q}”`, filter.occ, filter.cat].filter(Boolean).join(" · "))}</span></div>` : ""}
   <div class="chips scroll" id="cats"><button class="chip" type="button" data-cat="" aria-pressed="${!filter.cat}"><span class="dot" style="background:var(--accent)"></span>All</button>${CATS.filter(c => c.k !== "Other").map(c => `<button class="chip" type="button" data-cat="${c.k}" aria-pressed="${filter.cat === c.k}"><span class="dot" style="background:${c.c}"></span>${c.k}</button>`).join("")}</div>`;
 }
-const srcLabel = r => r.source === "paper" ? "Mom's handwriting" : r.source === "web" ? "From the internet" : "Typed in";
+const srcLabel = r => r.platform === "tiktok" ? "From TikTok" : r.platform === "instagram" ? "From Instagram" : r.source === "paper" ? "Mom's handwriting" : r.source === "web" ? "From the internet" : "Typed in";
 function card(r) {
   const lovers = loversOf(r), c = cat(r.category), ings = arr(r.ingredients);
   return `<a class="card${/^https:\/\//i.test(r.image || "") ? " has-img" : ""}" href="#recipe/${encodeURIComponent(r.id)}" style="--cat:${c.c}">${webImg(r, "cimg")}
@@ -724,7 +728,7 @@ function viewMyRecipe({ id }) {
   $("#view").innerHTML = `<div class="recipe">
   <div style="display:flex;flex-direction:column;gap:18px">
     <div class="row"><a class="btn small ghost" href="#mine">${ic("back", 18)}My Kitchen</a></div>
-    ${webImg(r, "rimg")}
+    ${socialEmbed(r) ? "" : webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${r.source === "paper" ? "Photo of a recipe" : srcLabel(r)}</span>
       <h1>${esc(r.title || "Untitled")}</h1>
@@ -734,11 +738,12 @@ function viewMyRecipe({ id }) {
         <span class="fact" style="background:${c.fact}">${ic("pot", 20)}${esc(c.k)}</span>
       </div>
       <p class="mine-lock">${ic("lock", 18)}Only you can see this recipe.</p>
-      ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic("globe", 18)}Open the website</a>` : ""}
+      ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic(r.platform ? "video" : "globe", 18)}${r.platform ? "Open in " + socialName(r.platform) : "Open the website"}</a>` : ""}
       <div class="row"><a class="btn small" href="#medit/${encodeURIComponent(r.id)}">${ic("pen", 18)}Edit</a><button class="btn small danger" id="del" type="button">${ic("trash", 18)}Delete</button></div>
     </div>
   </div>
   <div style="display:flex;flex-direction:column;gap:16px">
+    ${socialVideo(r)}
     ${pages.length ? `<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="ing" aria-selected="${recipeTab === "ing"}">Recipe</button><button type="button" role="tab" data-tab="pages" aria-selected="${recipeTab === "pages"}">Photo${pages.length > 1 ? "s" : ""}</button></div>` : ""}
     ${recipeTab === "pages" ? `<div class="pages">${pages.map(p => `<button type="button" data-big="${esc(p)}" style="border:0;padding:0;background:none"><img alt="Recipe page" data-img="${esc(p)}"></button>`).join("")}</div>` : `
       ${ings.length ? `<h2>Ingredients</h2><ul class="ings" id="ings">${ings.map((t, i) => `<li data-k="${i}" class="${ticked.has(r.id + ":" + i) ? "done" : ""}"><span class="tick">${ic("check", 15, 3)}</span><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
@@ -762,7 +767,7 @@ function viewRecipe({ id }) {
   <div style="display:flex;flex-direction:column;gap:18px">
     <div class="row" style="justify-content:space-between"><a class="btn small ghost" href="#recipes">${ic("back", 18)}All recipes</a>
       <button class="icon-btn" id="fav" type="button" aria-label="${isFav(r) ? "Remove from my favourites" : "Add to my favourites"}" style="color:var(--terra)">${isFav(r) ? ICON_FILLED_HEART.replace('width="18" height="18"', 'width="22" height="22"') : ic("heart", 22, 2.4)}</button></div>
-    ${webImg(r, "rimg")}
+    ${socialEmbed(r) ? "" : webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${srcLabel(r)}${r.addedBy && r.addedBy !== "Mama" ? " · added by " + esc(dn(r.addedBy)) : ""}</span>
       <h1>${esc(r.title || "Untitled")}</h1>
@@ -774,12 +779,13 @@ function viewRecipe({ id }) {
       </div>
       <button class="btn terra wide" id="cookedIt" type="button">${ic("camera", 18)}I cooked it!</button>
       <div><div class="label" style="color:var(--muted)">Who loves it? <span style="text-transform:none;letter-spacing:0;font-weight:600">(tap the ♡ above)</span></div><div class="lovers">${family.members.map(m => `<span class="lover${lovers.includes(m.name) ? " loved" : ""}">${face(m)}${esc(dn(m.name))}${lovers.includes(m.name) ? ` <span class="lheart">${ICON_FILLED_HEART}</span>` : ""}</span>`).join("")}</div></div>
-      ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic("globe", 18)}Open the website</a>` : ""}
+      ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic(r.platform ? "video" : "globe", 18)}${r.platform ? "Open in " + socialName(r.platform) : "Open the website"}</a>` : ""}
       ${canAdd() ? `<div class="row"><a class="btn small" href="#edit/${encodeURIComponent(r.id)}">${ic("pen", 18)}Edit</a><button class="btn small danger" id="del" type="button">${ic("trash", 18)}Delete</button></div>` : ""}
     </div>
     <div class="bg-quote" aria-hidden="true"><span class="q1">The kitchen is</span><span class="q2">the heart</span><span class="q3">of the home</span><svg viewBox="0 0 220 30" width="200" height="28"><path d="M4 15 C 50 15, 70 15, 96 15" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M124 15 C 150 15, 170 15, 216 15" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M110 23 C 96 13, 100 5, 106 6 C 109 6.5, 110 9, 110 10 C 110 9, 111 6.5, 114 6 C 120 5, 124 13, 110 23 Z" fill="currentColor"/></svg></div>
   </div>
   <div style="display:flex;flex-direction:column;gap:16px">
+    ${socialVideo(r)}
     ${pages.length ? `<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="ing" aria-selected="${recipeTab === "ing"}">Recipe</button><button type="button" role="tab" data-tab="pages" aria-selected="${recipeTab === "pages"}">Mom's page${pages.length > 1 ? "s" : ""}</button></div>` : ""}
     ${recipeTab === "pages" ? `<div class="pages">${pages.map(p => `<button type="button" data-big="${esc(p)}" style="border:0;padding:0;background:none"><img alt="Original recipe page" data-img="${esc(p)}"></button>`).join("")}</div>` : `
       ${ings.length ? `<h2>Ingredients</h2><ul class="ings" id="ings">${ings.map((t, i) => `<li data-k="${i}" class="${ticked.has(r.id + ":" + i) ? "done" : ""}"><span class="tick">${ic("check", 15, 3)}</span><span>${esc(t)}</span></li>`).join("")}</ul>
@@ -898,6 +904,83 @@ async function lookupSite(url) {
   // keep the best of both
   return { ...a, ...Object.fromEntries(Object.entries(b).filter(([k, v]) => (Array.isArray(v) ? v.length : v) && !(Array.isArray(a[k]) ? a[k].length : a[k]))), found: a.found || b.found };
 }
+/* ---------- TikTok and Instagram ---------- */
+const firstUrl = t => (String(t || "").match(/https?:\/\/[^\s"'<>]+/) || [""])[0].replace(/[).,!?]+$/, "");
+function socialOf(u) {
+  try { const h = new URL(u).hostname.toLowerCase(); if (/(^|\.)tiktok\.com$/.test(h)) return "tiktok"; if (/(^|\.)instagram\.com$|^instagr\.am$/.test(h)) return "instagram"; } catch { }
+  return "";
+}
+function socialEmbed(r) {
+  if (r.platform === "tiktok" && /^\d{8,25}$/.test(r.videoId || "")) return `https://www.tiktok.com/embed/v2/${r.videoId}`;
+  if (r.platform === "instagram" && /^[\w-]{5,40}$/.test(r.videoId || "")) return `https://www.instagram.com/p/${r.videoId}/embed/captioned/`;
+  return "";
+}
+const socialVideo = r => { const src = socialEmbed(r); return src ? `<div class="social-embed ${esc(r.platform)}"><iframe src="${esc(src)}" title="Video of the recipe" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>` : ""; };
+const socialName = p => p === "tiktok" ? "TikTok" : p === "instagram" ? "Instagram" : "";
+function cleanCaption(t, platform) {
+  t = String(t || "").replace(/\r/g, "").trim();
+  if (platform === "instagram") t = t.replace(/^[\d.,KkMm]+\s+likes?,\s*[\d.,KkMm]+\s+comments?\s*-\s*[^:\n]{1,80}:\s*/i, "").replace(/^[^\n:]{1,60} on Instagram:\s*/i, "").replace(/^["“]/, "").replace(/["”]\.?\s*$/, "");
+  return t.split("\n").map(l => l.replace(/(\s*#[\p{L}\p{N}_]+)+\s*$/u, "").trim()).filter(l => l && !/^(#[\p{L}\p{N}_]+\s*)+$/u.test(l)).join("\n").trim();
+}
+function ids(url, d) {
+  const tt = String(url).match(/\/(?:video|photo)\/(\d{8,25})/); if (tt) d.videoId = tt[1];
+  const ig = String(url).match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]{5,40})/i); if (ig) d.videoId = ig[1];
+}
+async function socialLookup(url) {
+  const platform = socialOf(url); if (!platform) return null;
+  const out = { platform, videoId: "", caption: "", image: "", author: "" };
+  ids(url, out);
+  if (platform === "tiktok") {
+    const o = await fetchJson("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url), 12000) || await fetchJson("https://api.allorigins.win/raw?url=" + encodeURIComponent("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url)), 15000);
+    if (o) { out.caption = String(o.title || ""); out.image = String(o.thumbnail_url || ""); out.author = String(o.author_name || ""); if (!out.videoId && /^\d{8,25}$/.test(String(o.embed_product_id || ""))) out.videoId = String(o.embed_product_id); }
+  }
+  const j = await fetchJson("https://api.microlink.io/?url=" + encodeURIComponent(url), 20000);
+  if (j?.status === "success") {
+    const d = j.data || {};
+    if (String(d.description || "").length > out.caption.length) out.caption = String(d.description);
+    if (!out.image && /^https:\/\//i.test(d.image?.url || "")) out.image = d.image.url;
+    if (!out.author) out.author = String(d.author || "");
+    if (!out.videoId && d.url) ids(d.url, out);
+  }
+  if (!out.caption) {
+    for (const p of [u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u), u => "https://corsproxy.io/?url=" + encodeURIComponent(u)]) {
+      const html = await fetchText(p(url), 15000); if (html.length < 500) continue;
+      const page = new DOMParser().parseFromString(html, "text/html");
+      const meta = n => page.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.getAttribute("content") || "";
+      out.caption = meta("og:description") || meta("description"); if (!out.image) out.image = meta("og:image");
+      if (!out.videoId) ids(meta("og:url"), out);
+      if (out.caption) break;
+    }
+  }
+  out.caption = cleanCaption(out.caption, platform);
+  if (!/^https:\/\//i.test(out.image)) out.image = "";
+  const lines = out.caption.split("\n").filter(Boolean);
+  const parsed = lines.length > 2 ? parseRecipeText(out.caption) : null;
+  out.ingredients = parsed && parsed.ingredients.length >= 2 ? parsed.ingredients : [];
+  const ingSet = new Set(out.ingredients.map(norm));
+  out.steps = out.ingredients.length ? lines.slice(1).filter(l => !ingSet.has(norm(l.replace(/^[-•*o]\s+/, ""))) && !/^(zutaten|ingredients?|zubereitung|anleitung|method|directions?|instructions?|steps?)\s*:?$/i.test(l.trim())) : [];
+  const head = (lines[0] || "").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
+  out.title = (head.length > 70 ? head.slice(0, 67).replace(/\s+\S*$/, "") + "…" : head) || `Recipe from ${socialName(platform)}`;
+  out.category = guessCat({}, out.caption);
+  return out;
+}
+async function keepImage(src, priv) {
+  for (const u of [src, "https://api.allorigins.win/raw?url=" + encodeURIComponent(src), "https://corsproxy.io/?url=" + encodeURIComponent(src)]) {
+    try { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000); const r = await fetch(u, { signal: ctl.signal }); clearTimeout(t); if (!r.ok) continue; const b = await r.blob(); if (!/^image\//.test(b.type) || b.size < 1500) continue; return await saveImage(b, 1000, priv); } catch { }
+  }
+  return "";
+}
+/* shared to the app from TikTok or Instagram (Android "Share" menu) */
+function handleShare() {
+  if (!pendingShare || !loaded || !familyLoaded || !whoLoaded) return;
+  const u = pendingShare; pendingShare = "";
+  const go = mine => { draft = { source: "web", social: true, url: u, autoLook: true, category: "Other", pages: [], lovedBy: [], occasions: [], mine }; location.hash = mine ? "#mnew" : "#new"; render(); };
+  const a = canAdd() && me(), g = isGirl();
+  if (a && g) {
+    open(`<h2>Where should it go?</h2><div class="choice"><button class="add yellow" type="button" data-to="mom">${ic("book", 30)}<span><b>Mom's cookbook</b><span>The whole family sees it</span></span></button><button class="add pink" type="button" data-to="mine">${ic("lock", 30)}<span><b>My Kitchen</b><span>Only you see it</span></span></button></div><button class="btn ghost wide" type="button" id="cx">Cancel</button>`);
+    $("#box").querySelectorAll("[data-to]").forEach(b => b.onclick = () => { close(); go(b.dataset.to === "mine"); }); $("#cx").onclick = close;
+  } else if (a) go(false); else if (g) go(true); else toast("Only Mom can add recipes to the cookbook");
+}
 function findRecipe(blocks) {
   const list = Array.isArray(blocks) ? blocks : blocks ? [blocks] : [];
   const isRecipe = o => o && typeof o === "object" && [].concat(o["@type"] || []).some(t => String(t).toLowerCase().endsWith("recipe"));
@@ -959,7 +1042,7 @@ function readRecipe(rec, base) {
     found: !!(ingredients.length || st.length)
   };
 }
-const webImg = (r, cls) => /^https:\/\//i.test(r.image || "") ? `<div class="${cls}"><img alt="" src="${esc(r.image)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentNode.remove()"></div>` : "";
+const webImg = (r, cls) => r.cover ? `<div class="${cls}"><img alt="" data-img="${esc(r.cover)}"></div>` : /^https:\/\//i.test(r.image || "") ? `<div class="${cls}"><img alt="" src="${esc(r.image)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentNode.remove()"></div>` : "";
 
 /* ---------- find a new recipe (opens a normal web search) ---------- */
 const FINDERS = [
@@ -1146,6 +1229,7 @@ function addDialog(mine = false) {
   if (mine ? !isGirl() : !canAdd()) return onlyMom();
   open(`<h2>${mine ? "Add to My Kitchen" : "Add a recipe"}</h2>${mine ? `<p class="muted" style="margin:-4px 0 4px">Only you will see it.</p>` : ""}<div class="choice">
     <button class="add pink" type="button" data-new="paper">${ic("camera", 30)}<span><b>Photo of a paper recipe</b><span>${mine ? "Keep the page as a photo" : "Keep the original page"}</span></span></button>
+    <button class="add sky" type="button" data-new="social">${ic("video", 30)}<span><b>From TikTok or Instagram</b><span>Copy the link of the video</span></span></button>
     <button class="add sky" type="button" data-new="web">${ic("globe", 30)}<span><b>From a website</b><span>Paste the link and recipe</span></span></button>
     <button class="add yellow" type="button" data-new="own">${ic("pen", 30)}<span><b>Type it myself</b><span>Write a new one</span></span></button></div>
     <button class="btn ghost wide" type="button" id="cx">Cancel</button>`);
@@ -1154,7 +1238,7 @@ function addDialog(mine = false) {
 }
 function startNew(kind, mine = false) {
   if (mine ? !isGirl() : !canAdd()) return onlyMom();
-  draft = { source: kind, category: "Other", pages: [], lovedBy: [], occasions: [], mine };
+  draft = { source: kind === "social" ? "web" : kind, social: kind === "social", category: "Other", pages: [], lovedBy: [], occasions: [], mine };
   const to = mine ? "mnew" : "new";
   if (kind === "paper") {
     pickFiles(true, async files => {
@@ -1186,13 +1270,15 @@ function viewEdit({ name, id }) {
   const d = draft;
   const back = d.id ? rbase + encodeURIComponent(d.id) : home;
   $("#view").innerHTML = `<div class="form">
-    <div class="row"><a class="icon-btn" href="${back}" aria-label="Back">${ic("back")}</a><h1>${d.id ? "Edit recipe" : d.source === "paper" ? (mineMode ? "Paper recipe" : "Mom's paper recipe") : d.source === "web" ? "Recipe from a website" : "New recipe"}</h1></div>
+    <div class="row"><a class="icon-btn" href="${back}" aria-label="Back">${ic("back")}</a><h1>${d.id ? "Edit recipe" : d.source === "paper" ? (mineMode ? "Paper recipe" : "Mom's paper recipe") : d.source === "web" ? (d.social || d.platform ? "Recipe from TikTok or Instagram" : "Recipe from a website") : "New recipe"}</h1></div>
     ${d.msg ? `<p class="status-msg">${esc(d.msg)}</p>` : ""}
     ${d.source === "paper" || d.pages.length ? `<div><div class="label" style="color:var(--muted)">Photos of the page</div><div class="thumbs" id="thumbs">${d.pages.map((p, i) => `<div class="thumb"><img alt="Page ${i + 1}" data-img="${esc(p)}"><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn small" id="morePages" type="button">${ic("camera", 18)}${d.pages.length ? "Add another page" : "Take a photo"}</button>${d.pages.length ? `<button class="btn small" id="rescan" type="button">${ic("search", 18)}Read the page again</button>` : ""}</div></div>` : ""}
-    ${d.source === "web" ? `<label>Link to the website <small>Paste it and the recipe is filled in by itself. No link yet? Use “Find a new recipe” on the start page.</small><input id="fU" type="url" inputmode="url" placeholder="https://…" value="${esc(d.url)}"></label>
-      <button class="btn small" type="button" id="refill" style="align-self:flex-start">${ic("globe", 18)}Fill in from the website</button>
-      <div id="fImg">${d.image ? `<div class="thumbs"><div class="thumb" style="width:160px;height:110px"><img alt="Picture from the website" src="${esc(d.image)}" referrerpolicy="no-referrer"><button type="button" id="rmImg" aria-label="Remove picture">✕</button></div></div>` : ""}</div>` : ""}
+    ${d.source === "web" ? (d.social || d.platform ? `<label>Link to the video <small>In TikTok or Instagram tap “Share”, then “Copy link”. Come back here and tap “Paste link”.</small><input id="fU" type="url" inputmode="url" placeholder="https://www.tiktok.com/…" value="${esc(d.url)}"></label>
+      <div class="row"><button class="btn olive" type="button" id="pasteU">${ic("plus", 18, 2.6)}Paste link</button><button class="btn small" type="button" id="refill">${ic("video", 18)}Fill in from the video</button></div>
+      ${socialEmbed(d) ? `<p class="status-msg" style="margin:0">${ic("check", 16, 3)} Video from ${socialName(d.platform)} is linked. It will show on the recipe page.</p>` : ""}` : `<label>Link to the website <small>Paste it and the recipe is filled in by itself. No link yet? Use “Find a new recipe” on the start page.</small><input id="fU" type="url" inputmode="url" placeholder="https://…" value="${esc(d.url)}"></label>
+      <button class="btn small" type="button" id="refill" style="align-self:flex-start">${ic("globe", 18)}Fill in from the website</button>`) + `
+      <div id="fImg">${d.image && !socialEmbed(d) ? `<div class="thumbs"><div class="thumb" style="width:160px;height:110px"><img alt="Picture from the website" src="${esc(d.image)}" referrerpolicy="no-referrer"><button type="button" id="rmImg" aria-label="Remove picture">✕</button></div></div>` : ""}</div>` : ""}
     <label>Name of the recipe<input id="fT" value="${esc(d.title)}" placeholder="Grandma's lentil soup"></label>
     <div><div class="label" style="color:var(--muted)">Kind of dish</div><div class="catpick" id="fC">${CATS.map(c => `<button class="chip" type="button" data-cat="${c.k}" aria-pressed="${d.category === c.k}"><span class="dot" style="background:${c.c}"></span>${c.k}</button>`).join("")}</div></div>
     <div${mineMode ? " hidden" : ""}><div class="label" style="color:var(--muted)">Occasions <small style="text-transform:none;letter-spacing:0">Optional, tap all that fit</small></div><div class="catpick" id="fO">${OCCASIONS.map(o => `<button class="chip plain" type="button" data-occ="${esc(o)}" aria-pressed="${arr(d.occasions).includes(o)}">${esc(o)}</button>`).join("")}</div></div>
@@ -1213,9 +1299,28 @@ function viewEdit({ name, id }) {
   const fu = $("#fU");
   if (fu) {
     const look = async (force = false) => {
-      const u = fu.value.trim(); if (!safeUrl(u)) { if (force) toast("Paste the link to the recipe first"); return; }
+      const u = firstUrl(fu.value) || fu.value.trim(); if (u !== fu.value.trim()) fu.value = u;
+      if (!safeUrl(u)) { if (force) toast("Paste the link to the recipe first"); return; }
       if (u === d.lookedUp && !force) return;
       d.lookedUp = u; grab(); d.url = u;
+      const platform = socialOf(u);
+      if (platform) {
+        $("#fImg").innerHTML = `<p class="muted" style="margin:0">Reading the video's text…</p>`;
+        const v = await socialLookup(u).catch(() => null);
+        d.platform = platform; d.social = true; d.cover = "";
+        if (v) {
+          d.videoId = v.videoId || d.videoId || ""; if (v.image) d.image = v.image;
+          if (!d.title) d.title = v.title;
+          if (!arr(d.ingredients).length) d.ingredients = v.ingredients;
+          if (!arr(d.steps).length) d.steps = v.ingredients.length ? v.steps : v.caption.split("\n").filter(Boolean);
+          if (!d.category || d.category === "Other") d.category = v.category;
+          if (!d.story && v.author) d.story = `From ${v.author} on ${socialName(platform)}`;
+        }
+        d.msg = v && v.caption ? (v.ingredients.length ? `Filled in from the text under the video. Have a quick look, then tap Save.` : `The text under the video was put into “How to make it”. Check it, add the ingredients if they're only in the video, then tap Save.`)
+          : `${socialName(platform)} didn't share the text of this video. The video is saved with the recipe: give it a name and tap Save, or type the recipe in.`;
+        if (!d.title) d.title = `Recipe from ${socialName(platform)}`;
+        render(); return;
+      }
       $("#fImg").innerHTML = `<p class="muted" style="margin:0">Reading the recipe from the website…</p>`;
       const info = await lookupSite(u);
       if (!info) { d.msg = "The website couldn't be read right now. Fill in the name, or try again later."; render(); return; }
@@ -1233,6 +1338,14 @@ function viewEdit({ name, id }) {
     };
     fu.addEventListener("change", () => look()); fu.addEventListener("paste", () => setTimeout(look, 50));
     $("#refill").onclick = () => look(true);
+    const pu = $("#pasteU");
+    if (pu) pu.onclick = async () => {
+      let t = ""; try { t = await navigator.clipboard.readText(); } catch { }
+      const u = firstUrl(t);
+      if (!u) { fu.focus(); toast("Tap into the field, hold your finger and choose “Paste”."); return; }
+      fu.value = u; d.lookedUp = ""; look(true);
+    };
+    if (d.autoLook) { d.autoLook = false; setTimeout(() => look(true), 50); }
   }
   const ri = $("#rmImg"); if (ri) ri.onclick = () => { grab(); d.image = ""; d.lookedUp = d.url; render(); };
   const mp = $("#morePages"); if (mp) mp.onclick = () => { grab(); pickFiles(true, async f => { let imgs = f; try { imgs = await expandFiles(f); } catch { toast("This file couldn't be opened."); return; } const fresh = !arr(d.ingredients).length && !arr(d.steps).length; await addPages(imgs); if (fresh) await scanInto(d, imgs); render(); }); };
@@ -1248,6 +1361,11 @@ function viewEdit({ name, id }) {
     if (!d.title) { $("#fT").focus(); $("#fT").placeholder = "Please give the recipe a name"; toast("Please give the recipe a name"); return; }
     const id = d.id || newId();
     const data = { title: d.title, category: d.category || "Other", time: d.time || "", servings: d.servings || "", ingredients: arr(d.ingredients), steps: arr(d.steps), notes: d.notes || "", story: d.story || "", url: safeUrl(d.url), image: /^https:\/\//i.test(d.image || "") ? d.image : "", source: d.source || "own", pages: arr(d.pages), lovedBy: arr(d.lovedBy), occasions: arr(d.occasions).filter(o => OCCASIONS.includes(o)), fav: !!d.fav, addedBy: d.addedBy || meName(), created: d.created || Date.now(), updated: Date.now() };
+    if (d.platform) {
+      Object.assign(data, { platform: d.platform, videoId: d.videoId || "" });
+      if (!d.cover && /^https:\/\//i.test(d.image || "")) { busy("Saving the picture…"); d.cover = await keepImage(d.image, mineMode); unbusy(); }
+      data.cover = d.cover || ""; data.image = "";
+    } else if (d.cover) data.cover = d.cover;
     if (mineMode) { data.owner = myEmail; data.addedBy = meName(); data.lovedBy = []; data.fav = false; data.occasions = []; }
     busy("Saving…");
     try { await setDoc(doc(db, mineMode ? "mine" : "recipes", id), data); unbusy(); draft = null; recipeTab = "ing"; location.hash = rbase + encodeURIComponent(id); toast(mineMode ? "Saved to My Kitchen. Only you can see it." : "Saved to the family cookbook ♡"); }
