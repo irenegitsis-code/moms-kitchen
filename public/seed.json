@@ -1060,6 +1060,547 @@
     "b:9242b0072773246a"
    ],
    "order": 36
+  },
+  {
+   "id": "seed1-zwiebelrohrlstrudel-lauchstrudel",
+   "title": "Zwiebelröhrlstrudel (Lauchstrudel)",
+   "category": "Mains",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Teig: 250 g Mehl",
+    "Teig: ½ Tasse lauwarmes Wasser",
+    "Teig: 1 Ei",
+    "Teig: 1 Messerspitze Salz",
+    "Teig: 1 EßL Butter, geschmolzen",
+    "Füllung: 600 g Zwiebellauch",
+    "Füllung: 250 g geräucherter Frühstücksspeck",
+    "Füllung: 6 Eier",
+    "Füllung: 150 g Butter",
+    "Füllung: Salz + Pfeffer + Muskatnuß",
+    "Füllung: 6 EL Semmelbrösel"
+   ],
+   "steps": [],
+   "notes": "Durchgestrichener erster Teig auf dem Zettel: 350 g Mehl, 1 Ei, 1 TL Essig, 1 Prise Salz, 1 EL Öl",
+   "pages": [
+    "b:45a7acc0c92e8fac"
+   ],
+   "order": 37
+  },
+  {
+   "id": "seed1-pita-teig",
+   "title": "Pita Teig",
+   "category": "Baking",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Bißchen Öl",
+    "3 ½ Tassen Wasser (650 ml)",
+    "2 Teelöffel Salz",
+    "1 kg Mehl",
+    "Füllung: Schafskäse",
+    "Füllung: Eier",
+    "Füllung: Milch",
+    "Füllung: (Schafsjoghurt)"
+   ],
+   "steps": [
+    "Kneten.",
+    "Ruhen lassen ½–1 Std.",
+    "Oben mit Ei + Milch bestreichen."
+   ],
+   "notes": "Genug für 24 Blätter (2 Pita)",
+   "pages": [
+    "b:e175ea424ae44e5e"
+   ],
+   "order": 38
+  },
+  {
+   "id": "seed1-tortillawraps-mit-hackfleischfullung",
+   "title": "Tortillawraps mit Hackfleischfüllung",
+   "category": "Mains",
+   "time": "",
+   "servings": "6",
+   "ingredients": [
+    "6 Wraps",
+    "400 g Hackfleisch, vom Rind",
+    "2 gr. Dosen Tomatenmark",
+    "1 Pck. Tomaten, passierte",
+    "1 Dose Kidneybohnen",
+    "2 Zwiebeln",
+    "2 Knoblauchzehen",
+    "Cayennepfeffer",
+    "Olivenöl",
+    "Salz und Pfeffer",
+    "Zucker",
+    "evtl. Tabasco",
+    "n. B. Käse, geriebener (Gouda)",
+    "1 Eisbergsalat",
+    "500 g Quark",
+    "2 Knoblauchzehen",
+    "evtl. Oregano",
+    "Salz und Pfeffer",
+    "Zucker"
+   ],
+   "steps": [
+    "Knoblauchzehen klein hacken und mit dem Quark vermengen. Mit etwas Salz, Zucker, Pfeffer und wahlweise auch mit Oregano abschmecken.",
+    "Für die Füllung Knoblauchzehen und Zwiebeln klein hacken und mit Olivenöl in der Pfanne goldfarben andünsten. Hackfleisch hinzugeben, zerkrümeln und kräftig anbraten. Tomatenmark und passierte Tomaten dazugeben und leicht kochen lassen. Mit Cayennepfeffer, Pfeffer, Salz und Zucker abschmecken und zum Schluss die gewaschenen Kidneybohnen hinzugeben und warm werden lassen.",
+    "Jeden Wrap vollständig mit einer dünnen Schicht Quark bestreichen. Mit Salatblättern einen 10 cm breiten Streifen von der Mitte des Wraps bis zum Rand belegen. Darauf eine ordentliche Portion der Hackfleischfüllung geben und mit Gouda bestreuen. Die Seitenflügel des Wraps über der Hackfleischfüllung zusammenfalten und den unbelegten unteren Teil nach oben klappen und festdrücken."
+   ],
+   "notes": "",
+   "pages": [
+    "b:dd0b7462e8efb08a"
+   ],
+   "order": 39
+  },
+  {
+   "id": "seed1-kotopita",
+   "title": "Κοτόπιτα (Kotopita)",
+   "category": "Mains",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "500 γρ. βρασμένο και ξεκοκκαλισμένο κοτόπουλο",
+    "2 κόκκινες πιπεριές",
+    "3 κρεμμύδια ξερά",
+    "400 γρ. τυρί φέτα",
+    "10 φέτες μπέικον ψιλοκομμένο",
+    "2 καρότα τριμμένα",
+    "1 ποτήρι του κρασιού λευκό κρασί (0,2 l = 200 ml)",
+    "2 αυγά",
+    "Αλάτι",
+    "Πιπέρι",
+    "Πάπρικα γλυκιά",
+    "Μοσχοκάρυδο"
+   ],
+   "steps": [
+    "Teig oben, Füllung, Teig unten."
+   ],
+   "notes": "Mom's notes: „Silvester 2016 sehr gut“ · „war super beim Schlittenfahren“",
+   "pages": [
+    "b:f866512e19525cd4"
+   ],
+   "order": 40
+  },
+  {
+   "id": "seed1-hahnchentaschen",
+   "title": "Hähnchentaschen",
+   "category": "Mains",
+   "time": "",
+   "servings": "12",
+   "ingredients": [
+    "Teig: 600 g Magerquark (/ Joghurt)",
+    "Teig: 2 Teelöffel Salz",
+    "Teig: 4 Ei",
+    "Teig: 24 EL Öl (nicht measuring spoon)",
+    "Teig: 900 g Weizenvollkornmehl (halb/halb, sonst so schwer)",
+    "Teig: 2 Päckchen Backpulver",
+    "4 Eigelb",
+    "Füllung: 1000 g Hähnchenfilet",
+    "Füllung: 500 g Lauch",
+    "Füllung: 500 g Karotten",
+    "Füllung: 120 g Erdnüsse, geröstet und gesalzen",
+    "Füllung: 4 Teelöffel Curry",
+    "Füllung: 4 Teelöffel Paprika edelsüß",
+    "Füllung: Pfeffer",
+    "Füllung: 8 EL Sojasauce",
+    "Füllung: Salzgurken-Wasser"
+   ],
+   "steps": [
+    "Teigzutaten rasch verarbeiten und den Teig kühl stellen.",
+    "Das Fleisch und Lauch in feine Streifen, die Karotten in Stifte schneiden. Die Erdnüsse hacken.",
+    "Die Gewürze kurz im mittelheißen Öl anrösten. Das Fleisch darin anbraten und beiseite schieben. Lauch, Karotten und Erdnüsse andünsten, mit Sojasauce ablöschen, zugedeckt 10 Minuten garen. Mit Salz abschmecken.",
+    "Den Teig auf einer leicht bemehlten Arbeitsfläche zu einem Rechteck von 45 x 30 cm ausrollen. Daraus Quadrate von 15 x 15 cm schneiden.",
+    "Die Teigstücke auf ein mit Backpapier belegtes Blech legen und die Füllung jeweils als Streifen auf die Mitte der Quadrate legen. Den Teig darüber zusammenklappen und die Enden unterschlagen.",
+    "Das Eigelb mit Wasser verrühren, die Taschen damit bestreichen und auf der zweiten Schiene von unten bei 200 °C 25–30 Minuten backen."
+   ],
+   "notes": "Mom's notes: „Sehr gut + lecker“ · „sehr viel“",
+   "pages": [
+    "b:1015eac9a824cd14"
+   ],
+   "order": 41
+  },
+  {
+   "id": "seed1-chicken-enchiladas",
+   "title": "Chicken Enchiladas",
+   "category": "Mains",
+   "time": "",
+   "servings": "8",
+   "ingredients": [
+    "½ cup onions",
+    "4 cloves garlic",
+    "1 tsp. coriander",
+    "¼ tsp. pepper",
+    "2 Tabl. butter",
+    "3 Tbl. flour",
+    "1 8 oz. sour cream",
+    "2 cups chicken broth",
+    "1 or 2 jalapeño / green chili peppers",
+    "1 cup Monterey Jack cheese",
+    "2 cups chopped cooked chicken",
+    "opt. chopped tomatoes",
+    "opt. olives",
+    "opt. sliced green onions"
+   ],
+   "steps": [],
+   "notes": "Mom's notes: „Sprinkel!“ · „in die Hälfte Käsesauce, das man auch für oben hat“",
+   "pages": [
+    "b:46e62f8b5be79319"
+   ],
+   "order": 42
+  },
+  {
+   "id": "seed1-brokkoli-quiche",
+   "title": "Brokkoli-Quiche",
+   "category": "Mains",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "125 g Magerquark",
+    "5 EL Öl",
+    "1 Prise Salz",
+    "1 Ei",
+    "250 g Mehl",
+    "½ TL Backpulver",
+    "300 g Brokkoli",
+    "200 g Kirschtomaten",
+    "100 g kleine Champignons",
+    "250 g Sahne",
+    "1 Eigelb",
+    "1 Ei",
+    "100 g geriebener Greyerzer oder Emmentaler Käse",
+    "Salz, Pfeffer",
+    "1 EL Sonnenblumenkerne"
+   ],
+   "steps": [
+    "Quark, Öl, Salz und Ei glatt rühren. Mehl und Backpulver untermischen. Zu einem geschmeidigen Teig verkneten. Den Teig 30 Minuten kühl stellen.",
+    "Backform fetten und mit Mehl bestäuben. Teig ausrollen, in die Form drücken, Rand hochziehen. Den Boden mit der Gabel mehrmals einstechen.",
+    "Brokkoli waschen und in Röschen teilen, in leicht gesalzenem Wasser vier Minuten vorgaren, kalt abschrecken und abtropfen lassen. Tomaten waschen. Champignons putzen. Gemüse auf Teig verteilen.",
+    "Ei, Eigelb, Sahne, Käse, Salz und Pfeffer verquirlen, über Gemüse gießen und mit Sonnenblumenkernen bestreuen. Die Quiche bei 180 °C etwa 45 Minuten backen."
+   ],
+   "notes": "Für 1 Backform (Ø 28 cm)\nMom's note: „Besser würzen, schmeckt langweilig.“",
+   "pages": [
+    "b:a0c2f165e56c9c6d"
+   ],
+   "order": 43
+  },
+  {
+   "id": "seed1-tomato-goat-cheese-quiche",
+   "title": "Tomato & Goat Cheese Quiche",
+   "category": "Mains",
+   "time": "1 h 30 min",
+   "servings": "6",
+   "ingredients": [
+    "1 ¼ c. all-purpose flour, plus additional for rolling",
+    "1 tsp. sugar",
+    "½ tsp. salt",
+    "½ c. (1 stick) cold butter or margarine, cut up",
+    "2 to 3 Tbsp. ice water",
+    "2 Tbsp. extra virgin olive oil",
+    "12 oz. spring onions or trimmed shallots, finely chopped (1 ¾ c.)",
+    "⅛ tsp. cayenne (ground red) pepper",
+    "5 lg. eggs",
+    "1 ¾ c. whole milk",
+    "4 oz. goat cheese, crumbled",
+    "¾ c. chopped, seeded plum tomatoes",
+    "Chopped fresh parsley, for garnish"
+   ],
+   "steps": [
+    "In food processor with knife blade attached, blend flour, sugar, and ¼ teaspoon salt. Add butter; pulse until mixture resembles coarse crumbs. Sprinkle in ice water, 1 tablespoon at a time, pulsing after each addition, until large moist crumbs just begin to form.",
+    "Shape dough into disk; wrap in plastic wrap. Refrigerate 30 minutes or overnight. (If overnight, remove from refrigerator 30 minutes before rolling.)",
+    "Preheat oven to 375 °F. On lightly floured surface, with floured rolling pin, roll dough into 13-in. round. Ease dough round into deep 10-in. (2-quart) quiche plate; gently press against bottom and up side of plate without stretching. Trim edges of dough. Freeze 15 minutes.",
+    "Line quiche shell with foil and fill with pie weights, dried beans, or uncooked rice. Bake 25 to 30 minutes or until dry to touch. Remove foil and weights; bake 10 to 15 minutes longer or until golden brown. Place crust on jelly-roll pan.",
+    "While crust bakes, in 12-in. skillet, heat oil on medium. Add onions, cayenne, and ⅛ teaspoon salt. Cook 6 to 8 minutes or until tender, stirring occasionally.",
+    "In large bowl, whisk eggs until blended. Whisk in milk until smooth. Stir in goat cheese, tomatoes, cooked onions, and ⅛ teaspoon salt. Carefully pour mixture into hot crust.",
+    "Bake 30 to 35 minutes longer or until edges are set and center jiggles slightly. Let cool on wire rack until warm or room temperature. Garnish with parsley."
+   ],
+   "notes": "Active time 35 minutes · Total time 1 hour 30 minutes plus chilling and cooling\nEach serving: about 440 calories (Good Housekeeping, May 2012)",
+   "pages": [
+    "b:bc44a0502b6dfc37"
+   ],
+   "order": 44
+  },
+  {
+   "id": "seed1-galatopita",
+   "title": "Γαλατόπιτα (Galatopita)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "10 φύλλα κρούστας λεπτά",
+    "3 κιλά γάλα",
+    "1 κούπα σιμιγδάλι ψιλό",
+    "⅔ κούπας αλεύρι",
+    "2 κούπες ζάχαρη",
+    "3 αυγά",
+    "1 κουταλιά Βιτάμ",
+    "2 βανίλιες",
+    "Για πάνω: 1 αυγό",
+    "Για πάνω: 2 κουταλιές ζάχαρη",
+    "λίγη κανέλα",
+    "καρύδια"
+   ],
+   "steps": [],
+   "notes": "Grieß und Mehl: „zusammen mischen, dann gibt es keine Klumpen“\nΚαλή επιτυχία!\n„Kalt servieren besser wie frisch aus dem Ofen“\nDie Anleitung steht auf den Fotos.",
+   "pages": [
+    "b:de7e7995d953d322",
+    "b:e04f709b25f594e8"
+   ],
+   "order": 45
+  },
+  {
+   "id": "seed1-quiche-lorraine",
+   "title": "Quiche Lorraine",
+   "category": "Mains",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Mürbteig: 150 g Mehl",
+    "Mürbteig: 100 g kalte Butter",
+    "Mürbteig: 1 Prise Salz",
+    "Mürbteig: 1 Prise Zucker",
+    "Mürbteig: 1 kleines Eigelb",
+    "Mehl für die Arbeitsfläche",
+    "Butter für die Form",
+    "1 kg getrocknete Hülsenfrüchte zum Blindbacken",
+    "Füllung: 250 g Frühstücksspeck in dünnen Scheiben",
+    "Füllung: 10 g Butter",
+    "Füllung: 4 Eier",
+    "Füllung: 300 g Crème fraîche",
+    "Füllung: Salz",
+    "Füllung: Pfeffer",
+    "Füllung: Muskatnuß"
+   ],
+   "steps": [],
+   "notes": "",
+   "pages": [
+    "b:e2941d539554ab7e",
+    "b:72a1af89390890b4"
+   ],
+   "order": 46
+  },
+  {
+   "id": "seed1-internet",
+   "title": "Γαλατόπιτα (Internet)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "½ κιλό φύλλα κρούστας λεπτά",
+    "2 κιλά γάλα",
+    "250 γρ. σιμιγδάλι ψιλό",
+    "1 Βιτάμ",
+    "4 αυγά",
+    "2 βανίλιες",
+    "½ κούπα ζάχαρη"
+   ],
+   "steps": [],
+   "notes": "Internet",
+   "pages": [
+    "b:d2c3680e6b6a1b3a"
+   ],
+   "order": 47
+  },
+  {
+   "id": "seed1-tacos-mit-avocado-linsen-fullung",
+   "title": "Tacos mit Avocado-Linsen-Füllung",
+   "category": "Mains",
+   "time": "",
+   "servings": "6",
+   "ingredients": [
+    "1 Knoblauchzehe",
+    "150 g rote Linsen",
+    "Salz",
+    "0,5 TL Korianderkörner",
+    "0,5 TL Chiliflocken",
+    "0,5 TL Meersalz (grob)",
+    "1 Avocado (reif) – in Stücke schneiden",
+    "100 g griechischer Joghurt (10 % Fett)",
+    "2 TL Limettensaft",
+    "150 g Eisbergsalat",
+    "150 g Feta",
+    "6 Taco Shells"
+   ],
+   "steps": [
+    "Knoblauch schälen. Die Linsen in kochendem Salzwasser zusammen mit dem Knoblauch in 10 Minuten gar kochen. In ein Sieb gießen und gut abtropfen lassen.",
+    "In einem Mörser Koriandersaat, Chiliflocken und Meersalz fein zerstoßen. Avocado halbieren, den Stein entfernen, Fruchtfleisch mit einem Löffel herauslösen und würfeln. Linsen, Knoblauch, Avocado, Gewürze, Joghurt und Limettensaft mischen und abschmecken.",
+    "Salatblätter abspülen, abtropfen lassen und in Streifen schneiden. Den Feta-Käse fein zerbröseln.",
+    "Tacos nach Packungsanweisung kurz im Ofen erwärmen oder aufbacken. Mit Salat, Linsenmischung und Feta-Käse füllen und servieren."
+   ],
+   "notes": "Mom's notes: „mischen“ – nicht mixen · statt Mörser: „Gewürz“",
+   "pages": [
+    "b:d411f46fd61a7e8f"
+   ],
+   "order": 48
+  },
+  {
+   "id": "seed1-no-bake-chocolate-peanut-butter-energy-balls",
+   "title": "No Bake Chocolate Peanut Butter Energy Balls",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "½ cup creamy peanut butter",
+    "¼ cup honey",
+    "¼ cup unsweetened cocoa powder",
+    "1 cup old fashioned oats (raw)",
+    "1 cup toasted coconut, sweetened",
+    "½ cup pecans, chopped",
+    "½ cup 60% cacao chocolate chips",
+    "½ cup raisins, chopped"
+   ],
+   "steps": [
+    "In a large mixing bowl combine peanut butter, honey, and cocoa powder.",
+    "In a medium bowl combine oats, coconut, pecans, chocolate chips, raisins and toss till mixed.",
+    "Pour the oats mixture over the chocolate mixture and stir until all combined.",
+    "Cover the bowl and place in the freezer for 30 min or fridge for 1–2 hours, until mixture is firm.",
+    "Scoop 2 tbsp of mixture and form into a ball.",
+    "Set into an airtight container.",
+    "Enjoy!",
+    "Refrigerate until ready to eat."
+   ],
+   "notes": "",
+   "pages": [
+    "b:581882cb941418b0"
+   ],
+   "order": 49
+  },
+  {
+   "id": "seed1-musliriegel-von-eleni",
+   "title": "Μπάρες δημητριακών (Müsliriegel von Eleni)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "20 Riegel",
+   "ingredients": [
+    "450 γρ. ταχίνι ή φυστικοβούτυρο",
+    "200 γρ. μέλι",
+    "200 γρ. σοκολάτα κουβερτούρα, σε κομμάτια",
+    "150 γρ. διάφορους ξηρούς καρπούς (φυστίκια Αιγίνης, καρύδια, φουντούκια)",
+    "150 γρ. δημητριακά",
+    "200 γρ. βρώμη (= 2 Tassen)",
+    "80 γρ. cranberries"
+   ],
+   "steps": [
+    "Ζεσταίνουμε το μέλι στο φούρνο μικροκυμάτων για 30 δευτερόλεπτα.",
+    "Ανακατεύουμε το ταχίνι με το μέλι σε ένα μεγάλο μπολ. Προσέχουμε να μην το ανακατέψουμε πολύ για να μην σφίξει πολύ το μείγμα.",
+    "Λιώνουμε τη σοκολάτα σε ένα μπολ με μεμβράνη από πάνω, στα μικροκύματα στα 800 watt για 2 λεπτά ή σε μπεν μαρί.",
+    "Ανακατεύουμε τη σοκολάτα στο μείγμα ταχινιού-μελιού.",
+    "Τέλος προσθέτουμε τη βρώμη, τους ξηρούς καρπούς και τα cranberries και ανακατεύουμε καλά με μία μαρίζ. Ρίχνουμε και τα δημητριακά και συνεχίζουμε το ανακάτεμα με το χέρι.",
+    "Βάζουμε ένα μεγάλο κομμάτι μεμβράνης πάνω σε ένα ταψί 20 Χ 30 εκ. Απλώνουμε το μείγμα από πάνω, ρίχνουμε λίγα ακόμα δημητριακά από πάνω, κλείνουμε τη μεμβράνη από πάνω και αφήνουμε στο ψυγείο για να σφίξει περίπου 3-4 ώρες.",
+    "Για να σερβίρουμε, κόβουμε σε 20 ισομερής μπάρες πάχους 5 εκ."
+   ],
+   "notes": "Von Eleni",
+   "pages": [
+    "b:e0090e7e43213a75"
+   ],
+   "order": 50
+  },
+  {
+   "id": "seed1-musliriegel",
+   "title": "Müsliriegel",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "½ Tasse Kokosflocken",
+    "4 Tassen Haferflocken",
+    "1 Tasse Sonnenblumenkerne",
+    "¼ Tasse Sesam",
+    "1 Tasse gehackte Nüsse",
+    "1 Tasse Honig",
+    "½ Tasse Öl",
+    "1–2 EL Zimt",
+    "½ Tasse getrocknete Früchte (wer will: ¼ Tasse Schokodrops)"
+   ],
+   "steps": [
+    "Den Honig mit Öl und Zimt zum Kochen bringen und etwa 3 Minuten lang auf mittlerer Hitze köcheln lassen.",
+    "Dann die restlichen Zutaten dazugeben und gut vermischen. Achtung: Kerne, Nüsse und Früchte unbedingt in kleine Stücke hacken. Je kleiner desto feiner werden die Riegel.",
+    "Zum Schluss die Masse auf ein mit Backpapier belegtes Blech streichen und im Ofen bei 100 Grad trocknen (nicht backen!) lassen.",
+    "Sobald alles eine schöne bräunliche Farbe hat, nimmt man das Blech aus dem Ofen und lässt es kurz überkühlen. Wichtig ist aber, dass man die Müsli-Riegel noch in warmem Zustand mit einem scharfen Messer in Stücke schneidet, da die Masse sonst zu hart wird."
+   ],
+   "notes": "Schnellere Variante mit fertiger Frühstücksmüsli-Mischung: 120 g Mehl, 400 g Müsli, 120 g Apfelmus, 200 g Honig. Zuerst das Müsli mit dem Mehl vermengen, dann Honig und Apfelmus dazu. Auf ein mit Backpapier belegtes Blech streichen und im Ofen 20 Minuten bei 180 Grad goldbraun backen (diesmal gebacken, nicht getrocknet!). Noch lauwarm in Riegel schneiden.\nMom's notes: „gut, aber leider auseinander gefallen“ · „Mehr Honig, vielleicht zu süß!“ · „ganz gut, alles klein gehackt! Schokotafeln oben drauf + schmelzen lassen, dünn wegen schneiden!“\n„Oct 16 mit Roula: Honig länger auf dem Herd, nur mit Cranberries ohne Schoko, Halbzeit raus, geschnitten + wieder rein zum Trocknen“",
+   "pages": [
+    "b:c002c24bf6ff1ba8"
+   ],
+   "order": 51
+  },
+  {
+   "id": "seed1-granola",
+   "title": "Granola",
+   "category": "Breakfast",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "3 cups rolled oats",
+    "1 cup sliced almonds",
+    "1 cup nuts + seed",
+    "1 cup coconut",
+    "Honig 5 EßL",
+    "3 egg whites",
+    "1 tsp. vanille",
+    "2 tsp. cinnamon",
+    "Dried fruits"
+   ],
+   "steps": [
+    "250 °F = 120 °C. Backpapier.",
+    "Mix all nuts + oats.",
+    "Beat egg white with vanille + cinnamon.",
+    "60 min, stir every 15 min.",
+    "Cool, add dried fruits."
+   ],
+   "notes": "",
+   "pages": [
+    "b:a1989dd029ab818b"
+   ],
+   "order": 52
+  },
+  {
+   "id": "seed1-fruit-filled-oatmeal-bars",
+   "title": "Fruit-Filled Oatmeal Bars",
+   "category": "Baking",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "1 cup flour",
+    "1 cup rolled oats",
+    "⅔ cup brown sugar",
+    "¼ teaspoon baking soda",
+    "½ cup butter",
+    "1 recipe fruit filling (below)"
+   ],
+   "steps": [
+    "In a med bowl combine flour, oats, brown sugar & baking soda. Cut in butter til the mixture is like coarse crumbs. Reserve ½ cup crumb mixture.",
+    "Press remaining crumb mixture into a 9x9x2 inch or 11x7x1½ inch baking pan. Spread with desired filling and sprinkle with the reserved crumb mixture.",
+    "Bake at 350 for 30–35 minutes or til the top is golden. Cut into bars."
+   ],
+   "notes": "Apricot Filling: In a sauce pan combine 1 cup snipped dried apricots & ¾ cup water, bring to boiling, reduce heat, simmer covered for 5 min. Combine ¼ cup sugar & 1 tablespoon flour and add to apricot mixture. Cook and stir for about 1 minute more til thick & bubbly.\nApple-Cranberry Filling: Combine 1 cup chunky apple sauce, ⅔ cup dried cranberries or blueberries (or raisins?), ½ teaspoon ground cinnamon and a dash of ground cloves.\nEasy filling: can of cherry pie filling (I have not seen this in Germany) or I have used home-made strawberry or cherry or plum jam.\nThat's it – Kuss von Sheryl\n(Better Homes & Gardens New Cookbook, 2005 edition)",
+   "pages": [
+    "b:188b598a09ee3911"
+   ],
+   "order": 53
+  },
+  {
+   "id": "seed1-vogelfutter",
+   "title": "„Vogelfutter“",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "280 g Sonnenblumenkerne",
+    "120 g Sesamkerne",
+    "160 g gehackte Mandeln",
+    "400 g weiße Schokolade"
+   ],
+   "steps": [
+    "Sonnenblumenkerne, Sesam und Mandeln ohne Fett in der Pfanne anrösten.",
+    "Weiße Schokolade schmelzen.",
+    "Vermischen + auf Backpapier glatt streichen.",
+    "Bevor es ganz kalt ist, in Stücke schneiden."
+   ],
+   "notes": "",
+   "pages": [
+    "b:7e1f0f8f172d834c"
+   ],
+   "order": 54
   }
  ],
  "fixes": [
