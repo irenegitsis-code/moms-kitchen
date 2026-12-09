@@ -926,6 +926,47 @@ function ids(url, d) {
   const tt = String(url).match(/\/(?:video|photo)\/(\d{8,25})/); if (tt) d.videoId = tt[1];
   const ig = String(url).match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]{5,40})/i); if (ig) d.videoId = ig[1];
 }
+/* ---- splitCaption: turn the text under a TikTok / Instagram video into title, ingredients and steps ---- */
+function splitCaption(text) {
+  const H_ING = /^(ingredients?|zutaten|you(?:'ll)? need|what you(?:'ll)? need|einkaufsliste|for the [\p{L} ]{2,25}|für d(?:en|ie|as) [\p{L} ]{2,25})$/iu;
+  const H_STEP = /^(instructions?|directions?|method|zubereitung|anleitung|so geht'?s|steps?|how to make(?: it)?|preparation|recipe|rezept|how to)$/i;
+  const HEAD = /(ingredients?|zutaten|you(?:'ll)? need|instructions?|directions?|method|zubereitung|anleitung|so geht'?s|steps|how to make(?: it)?|preparation)\s*[:：]/giu;
+  const QTY = /^([\d½¼¾⅓⅔⅛]+([.,/]\d+)?(\s*[-–]\s*[\d½¼¾]+)?\s*(g|gr|kg|ml|l|dl|cl|el|tl|tbsp|tsp|tbs|cups?|c\b|tassen?|oz|lbs?|pounds?|cloves?|zehen?|prisen?|pinch|stk|stück|bund|dosen?|cans?|becher|packs?|päckchen|pck|eggs?|eier)?\b|(a|an|one|ein|eine|einen|etwas|some|a pinch of|eine prise|salz|salt|pepper|pfeffer|olive oil|olivenöl|butter|optional)\b)/iu;
+  let t = String(text || "").replace(/\r/g, "");
+  t = t.replace(/[\p{Extended_Pictographic}][️‍\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}]*/gu, "\n");
+  t = t.replace(/[•●▪︎◦►➡→✔✓☑]|(^|\s)[-–—*]\s+/gu, "\n");
+  t = t.replace(HEAD, "\n$1:\n");
+  t = t.replace(/\s+(?=(?:step\s*)?\d{1,2}[.)]\s+\p{L})/giu, "\n");
+  let lines = t.split("\n").map(l => l.replace(/(\s*#[\p{L}\p{N}_]+)+\s*$/u, "").replace(/\s+/g, " ").trim()).filter(l => l && !/^(#[\p{L}\p{N}_]+\s*)+$/u.test(l) && /[\p{L}\p{N}]/u.test(l));
+  const isHead = (l, re) => re.test(l.replace(/[:：.!\s]+$/u, "").trim());
+  const splitIng = l => {
+    if (l.includes(",") || l.includes(";")) { const parts = l.split(/\s*[,;]\s*(?![^()]*\))/).filter(Boolean); if (parts.length > 1 && parts.every(p => p.length <= 60)) return parts; }
+    const tok = l.split(" "), out = []; let cur = [];
+    tok.forEach((w, i) => { const startsQty = /^[\d½¼¾⅓⅔]/.test(w) && !/^[\d½¼¾⅓⅔.,/]+$/.test(tok[i - 1] || "x") && cur.length && !/^(x|à|je|per|von|of|bis|to|-|–)$/i.test(tok[i - 1] || ""); if (startsQty && cur.length >= 2) { out.push(cur.join(" ")); cur = []; } cur.push(w); });
+    if (cur.length) out.push(cur.join(" "));
+    return out.length > 1 && out.every(p => p.length <= 60) ? out : [l];
+  };
+  const splitSteps = l => { const s = l.replace(/^(?:step\s*)?\d{1,2}[.)]\s*/i, ""); const parts = s.split(/(?<=[.!?])\s+(?=[\p{Lu}])/u).filter(Boolean); return parts.length > 1 && !/^\d/.test(l) ? parts : [s]; };
+  const pre = [], ing = [], steps = [];
+  const hasHeads = lines.some(l => isHead(l, H_ING) || isHead(l, H_STEP));
+  let mode = "pre";
+  for (const l of lines) {
+    if (isHead(l, H_ING)) { mode = "ing"; if (!/^(ingredients?|zutaten|you(?:'ll)? need|what you(?:'ll)? need|einkaufsliste)$/i.test(l.replace(/[:：\s]+$/, ""))) ing.push(l.replace(/[:：\s]+$/, ":")); continue; }
+    if (isHead(l, H_STEP)) { mode = "step"; continue; }
+    if (!hasHeads) {
+      if (QTY.test(l) && l.length <= 90) { ing.push(...splitIng(l)); mode = "ing"; continue; }
+      if (mode === "pre" && !ing.length) { pre.push(l); continue; }
+      steps.push(...splitSteps(l)); mode = "step"; continue;
+    }
+    if (mode === "pre") pre.push(l);
+    else if (mode === "ing") { if (/^(?:step\s*)?\d{1,2}[.)]\s+\p{L}/iu.test(l) || l.length > 110) { mode = "step"; steps.push(...splitSteps(l)); } else ing.push(...splitIng(l)); }
+    else steps.push(...splitSteps(l));
+  }
+  if (!ing.length && !steps.length && pre.length > 1) { steps.push(...pre.splice(1).flatMap(splitSteps)); }
+  if (!ing.length && !steps.length && pre.length === 1 && pre[0].length > 70) steps.push(...splitSteps(pre.pop()));
+  const head = (pre[0] || "").trim();
+  return { title: head.length > 70 ? head.slice(0, 67).replace(/\s+\S*$/, "") + "…" : head, extra: pre.slice(1).join("\n"), ingredients: ing.map(x => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean), steps: steps.map(x => x.trim()).filter(Boolean) };
+}
 async function socialLookup(url) {
   const platform = socialOf(url); if (!platform) return null;
   const out = { platform, videoId: "", caption: "", image: "", author: "" };
@@ -954,13 +995,9 @@ async function socialLookup(url) {
   }
   out.caption = cleanCaption(out.caption, platform);
   if (!/^https:\/\//i.test(out.image)) out.image = "";
-  const lines = out.caption.split("\n").filter(Boolean);
-  const parsed = lines.length > 2 ? parseRecipeText(out.caption) : null;
-  out.ingredients = parsed && parsed.ingredients.length >= 2 ? parsed.ingredients : [];
-  const ingSet = new Set(out.ingredients.map(norm));
-  out.steps = out.ingredients.length ? lines.slice(1).filter(l => !ingSet.has(norm(l.replace(/^[-•*o]\s+/, ""))) && !/^(zutaten|ingredients?|zubereitung|anleitung|method|directions?|instructions?|steps?)\s*:?$/i.test(l.trim())) : [];
-  const head = (lines[0] || "").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
-  out.title = (head.length > 70 ? head.slice(0, 67).replace(/\s+\S*$/, "") + "…" : head) || `Recipe from ${socialName(platform)}`;
+  const sp = splitCaption(out.caption);
+  out.ingredients = sp.ingredients; out.steps = sp.steps; out.extra = sp.extra;
+  out.title = sp.title || `Recipe from ${socialName(platform)}`;
   out.category = guessCat({}, out.caption);
   return out;
 }
@@ -1312,11 +1349,11 @@ function viewEdit({ name, id }) {
           d.videoId = v.videoId || d.videoId || ""; if (v.image) d.image = v.image;
           if (!d.title) d.title = v.title;
           if (!arr(d.ingredients).length) d.ingredients = v.ingredients;
-          if (!arr(d.steps).length) d.steps = v.ingredients.length ? v.steps : v.caption.split("\n").filter(Boolean);
+          if (!arr(d.steps).length) d.steps = v.steps;
           if (!d.category || d.category === "Other") d.category = v.category;
-          if (!d.story && v.author) d.story = `From ${v.author} on ${socialName(platform)}`;
+          if (!d.story) d.story = [v.extra, v.author ? `From ${v.author} on ${socialName(platform)}` : ""].filter(Boolean).join("\n");
         }
-        d.msg = v && v.caption ? (v.ingredients.length ? `Filled in from the text under the video. Have a quick look, then tap Save.` : `The text under the video was put into “How to make it”. Check it, add the ingredients if they're only in the video, then tap Save.`)
+        d.msg = v && v.caption ? (v.ingredients.length && v.steps.length ? `Filled in from the text under the video. Have a quick look, then tap Save.` : v.ingredients.length ? `The ingredients were filled in. The steps are only in the video, add them if you like, then tap Save.` : `The text under the video was put into “How to make it”. The ingredients seem to be only in the video, add them if you like, then tap Save.`)
           : `${socialName(platform)} didn't share the text of this video. The video is saved with the recipe: give it a name and tap Save, or type the recipe in.`;
         if (!d.title) d.title = `Recipe from ${socialName(platform)}`;
         render(); return;
