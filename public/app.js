@@ -487,7 +487,7 @@ function render() {
 
 /* ---------- pieces ---------- */
 const menuBtn = `<button class="icon-btn only-phone" data-action="menu" type="button" aria-label="Open menu">${ic("menu")}</button>`;
-const searchBox = () => `<label class="search">${ic("search", 20)}<input id="q" type="search" placeholder="Search a recipe or ingredient…" aria-label="Search recipes" value="${esc(filter.q)}"></label>`;
+const searchBox = () => `<div class="sbox"><label class="search">${ic("search", 20)}<input id="q" type="search" autocomplete="off" placeholder="Search a recipe or ingredient…" aria-label="Search recipes" aria-controls="sugg" value="${esc(filter.q)}"></label><div class="sugg" id="sugg" role="listbox" hidden></div></div>`;
 function chips() {
   return `<div class="chips scroll occ" id="occs"><span class="occ-label">Occasions</span><button class="chip plain" type="button" data-occ="" aria-pressed="${!filter.occ}">All</button>${OCCASIONS.map(o => `<button class="chip plain" type="button" data-occ="${esc(o)}" aria-pressed="${filter.occ === o}">${esc(o)}</button>`).join("")}</div>
   ${filter.occ || filter.cat || filter.q ? `<div class="row"><button class="btn small olive" type="button" id="clearF">${ic("close", 16, 2.6)}Show all recipes again</button><span class="muted" style="font-size:15px">Showing: ${esc([filter.q && `“${filter.q}”`, filter.occ, filter.cat].filter(Boolean).join(" · "))}</span></div>` : ""}
@@ -503,14 +503,65 @@ function card(r) {
     <div class="foot"><span class="src">${ic(r.source === "paper" ? "pen" : r.source === "web" ? "globe" : "book", 15)}${esc([r.time, srcLabel(r)].filter(Boolean).join(" · "))}</span><span class="stack">${lovers.slice(0, 4).map(n => face(member(n))).join("")}</span></div></a>`;
 }
 const ICON_FILLED_HEART = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON.heart}</svg>`;
-function matches(r) {
-  const q = filter.q.toLowerCase();
-  return (!filter.cat || r.category === filter.cat) && (!filter.occ || arr(r.occasions).includes(filter.occ)) && (!filter.who || loversOf(r).includes(filter.who))
-    && (!q || (r.title + " " + arr(r.ingredients).join(" ") + " " + (r.notes || "") + " " + (r.story || "")).toLowerCase().includes(q));
+/* ---------- search like Google: first letters, any word, no accents, small typos ---------- */
+const norm = t => String(t || "").toLowerCase().replace(/ß/g, "ss").replace(/ς/g, "σ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const words = t => norm(t).split(" ").filter(Boolean);
+function near(a, b) { /* a and b differ by at most one letter (typo) */
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1;
 }
-const sorted = list => list.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+const searchCache = new WeakMap();
+function searchData(r) {
+  let d = searchCache.get(r);
+  if (!d || d.src !== r) { d = { src: r, title: norm(r.title), tw: words(r.title), iw: words(arr(r.ingredients).join(" ")), other: norm([r.notes, r.story, cat(r.category).k].join(" ")) }; searchCache.set(r, d); }
+  return d;
+}
+function searchScore(r, q) {
+  const qs = words(q); if (!qs.length) return 1;
+  const d = searchData(r), full = qs.join(" ");
+  let total = d.title.startsWith(full) ? 100 : 0;
+  for (const t of qs) {
+    let best = 0;
+    d.tw.forEach((w, i) => { if (w.startsWith(t)) best = Math.max(best, i === 0 ? 70 : 60); else if (t.length >= 4 && near(w.slice(0, t.length), t)) best = Math.max(best, 20); });
+    if (!best && d.title.includes(t)) best = 30;
+    if (!best && t.length >= 4 && d.tw.some(w => { for (let k = 0; k + t.length - 1 <= w.length; k++) if (near(w.slice(k, k + t.length), t) || near(w.slice(k, k + t.length + 1), t)) return true; return false; })) best = 18;
+    if (!best && d.iw.some(w => w.startsWith(t))) best = 15;
+    if (!best && t.length >= 3 && d.other.includes(t)) best = 8;
+    if (!best) return 0;
+    total += best;
+  }
+  return total;
+}
+function matches(r) {
+  return (!filter.cat || r.category === filter.cat) && (!filter.occ || arr(r.occasions).includes(filter.occ)) && (!filter.who || loversOf(r).includes(filter.who))
+    && (!filter.q.trim() || searchScore(r, filter.q) > 0);
+}
+const sorted = list => filter.q.trim()
+  ? list.map(r => [searchScore(r, filter.q), r]).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).map(x => x[1])
+  : list.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+function suggest(q, box, input) {
+  const hits = q.trim() ? recipes.map(r => [searchScore(r, q), r]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).slice(0, 7).map(x => x[1]) : [];
+  box.hidden = !hits.length; input.setAttribute("aria-expanded", String(!!hits.length));
+  box.innerHTML = hits.map((r, i) => `<a role="option" href="#recipe/${encodeURIComponent(r.id)}" data-i="${i}" style="--cat:${cat(r.category).c}">${ic("search", 17)}<span class="st">${esc(r.title || "Untitled")}</span><span class="sk">${esc(cat(r.category).k)}</span></a>`).join("");
+}
 function bindFilters(rerender) {
-  const q = $("#q"); if (q) q.oninput = () => { filter.q = q.value; rerender(true); };
+  const q = $("#q"), sg = $("#sugg");
+  if (q) {
+    let on = -1;
+    const mark = () => sg.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === on));
+    q.oninput = () => { filter.q = q.value; on = -1; suggest(q.value, sg, q); rerender(true); };
+    q.onfocus = () => suggest(q.value, sg, q);
+    q.onblur = () => setTimeout(() => { sg.hidden = true; }, 200);
+    q.onkeydown = e => {
+      const n = sg.hidden ? 0 : sg.querySelectorAll("a").length;
+      if (e.key === "ArrowDown" && n) { e.preventDefault(); on = (on + 1) % n; mark(); }
+      else if (e.key === "ArrowUp" && n) { e.preventDefault(); on = (on - 1 + n) % n; mark(); }
+      else if (e.key === "Escape") { sg.hidden = true; }
+      else if (e.key === "Enter") { e.preventDefault(); const a = on >= 0 && sg.querySelectorAll("a")[on]; sg.hidden = true; if (a) location.hash = a.getAttribute("href"); else { q.blur(); const res = $("#res"); res && res.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+    };
+  }
   const c = $("#cats"); if (c) c.onclick = e => { const b = e.target.closest("[data-cat]"); if (!b) return; filter.cat = b.dataset.cat; rerender(); };
   const o = $("#occs"); if (o) o.onclick = e => { const b = e.target.closest("[data-occ]"); if (!b) return; filter.occ = !b.dataset.occ || filter.occ === b.dataset.occ ? "" : b.dataset.occ; rerender(); };
   const cl = $("#clearF"); if (cl) cl.onclick = () => { filter = { q: "", cat: "", who: "", occ: "" }; render(); };

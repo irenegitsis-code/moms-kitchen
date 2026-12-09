@@ -69,6 +69,12 @@ h1{font-size:clamp(28px,4vw,38px)}h2{font-size:23px}
 .hello .script{color:var(--deep);font-size:28px;line-height:1}
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:0 20px;min-height:54px;width:380px;max-width:100%;box-shadow:var(--shadow)}
 .search input{border:0;background:transparent;font-size:16px;flex:1;outline:none}
+.sbox{position:relative;width:380px;max-width:100%}.sbox .search{width:100%}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 8px);background:var(--card);border-radius:22px;box-shadow:0 18px 40px -14px #3d3a2b66;border:1px solid var(--line);z-index:40;overflow:hidden;padding:6px 0}
+.sugg a{display:flex;align-items:center;gap:12px;padding:13px 20px;font-size:17px;color:var(--ink);text-decoration:none}
+.sugg a svg{flex:none;opacity:.45}.sugg .st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg .sk{flex:none;font-size:13px;color:var(--cat);font-weight:600}
+.sugg a:hover,.sugg a.on{background:#f3efe4}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 16px 7px 7px;border-radius:999px;background:var(--card);font-weight:700;white-space:nowrap;border:0;box-shadow:var(--shadow);min-height:44px}
 .chip .dot{width:28px;height:28px;border-radius:50%}
@@ -190,6 +196,7 @@ h1{font-size:clamp(28px,4vw,38px)}h2{font-size:23px}
   .bottom a[aria-current=page]{background:#ffffff26;color:#fff}
   .bottom .plus{justify-self:center;width:56px;height:56px;border-radius:50%;border:0;background:var(--yellow);color:var(--ink);display:grid;place-items:center}
   .search{width:100%}
+  .sbox{width:100%}
   .chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:4px 18px 8px;scrollbar-width:none}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .card{min-height:150px;padding:14px 14px 12px;border-radius:18px}
@@ -319,7 +326,7 @@ h1,h2,h3{letter-spacing:-.01em}
 
 /* home top: greeting left, little letter right */
 .home-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:start}
-.home-left{display:flex;flex-direction:column;gap:22px;min-width:0}.home-search .search{width:100%;max-width:640px}
+.home-left{display:flex;flex-direction:column;gap:22px;min-width:0}.home-search .search{width:100%;max-width:640px}.home-search .sbox{width:100%;max-width:640px}
 .letter{position:relative;width:340px;max-width:100%;border:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;
   background:#fbf6ea linear-gradient(transparent 31px,#e9dcc6 32px) 0 52px/100% 32px;color:#5b2a31;padding:18px 24px 14px 30px;border-radius:4px;
   box-shadow:0 14px 26px -16px #2f2a24aa,0 1px 0 #e7dcc6;transform:rotate(1.2deg);border-left:3px double #e3b6b9}
