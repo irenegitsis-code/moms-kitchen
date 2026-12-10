@@ -2949,6 +2949,541 @@
     "b:27b1b73b068c918d"
    ],
    "order": 99
+  },
+  {
+   "id": "seed1-hochzeitstorte-notizen",
+   "title": "Hochzeitstorte (Notizen)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Blätter grün: 200 g Marzipan",
+    "Rosen einfarbig: 400 g Marzipan (mehr wie genug!)",
+    "Marzipan-Masse: 300 g Marzipan + 200 g Puderzucker",
+    "Philadelphia-Glasur: 2 × 200 g Philadelphia + 250 g Puderzucker",
+    "Philadelphia-Glasur: ganz wenig Vanille (= Farbe)"
+   ],
+   "steps": [],
+   "notes": "Karottenkuchen nach ungeschriebenem Rezept!\nPhiladelphia-Glasur: je weniger, wie mehr → macht flüssig.\nOhne Butter → Farbe saugt immer ein, doch mit Butter probieren.",
+   "pages": [
+    "b:31c89525d785975c"
+   ],
+   "order": 100
+  },
+  {
+   "id": "seed1-birthday-cakes-notizen",
+   "title": "Birthday Cakes (Notizen)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [],
+   "steps": [],
+   "notes": "Filling careful, has to be stiff or it mixes with the frosting.\nGelatin in the refrigerator. Joghurt with Gelatine ist sehr gut + lecker.\n1 day ahead enough – the color start running or leaving with 7 min. frosting.\nIrene's 4th: 3 recipes chocolate cake for the castle – too much!\nPanagiotis + 20 people: 1 ½ for Handy – genau richtig.",
+   "pages": [
+    "b:6c624f16bf488086"
+   ],
+   "order": 101
+  },
+  {
+   "id": "seed1-erdbeercream",
+   "title": "Erdbeercream",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Erdbeeren",
+    "Philadelphia cream",
+    "Vanillezucker",
+    "Puderzucker"
+   ],
+   "steps": [],
+   "notes": "„Valerie??? Tama wedding cake“\nWird flüssig: je länger es steht, desto flüssiger → Saft von Erdbeeren.",
+   "pages": [
+    "b:c1596bc4f2eb7089"
+   ],
+   "order": 102
+  },
+  {
+   "id": "seed1-classic-rolled-fondant",
+   "title": "Classic Rolled Fondant",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "3 tsp Gelatin",
+    "¾ cup water",
+    "1 ½ cups glucose",
+    "3 Tabl. glycerin",
+    "1 ¼ cup + 2 Tabl. shortening",
+    "6 lbs powder sugar",
+    "(maybe white food coloring)"
+   ],
+   "steps": [
+    "Bowl: gelatin and water, sit 5 min.",
+    "Melt over a double boiler, add glucose, glycerin and shortening. Stir till melted, remove from heat.",
+    "Bowl: 6 lbs powder sugar, make a whole in the middle, add mixture, stir with wooden spoon.",
+    "Knead till a nice stone (might have to add white food coloring).",
+    "Let set covered with a moist cloth.",
+    "Surface + rolling pin with grease (spray). Roll out + cover cake, smooth like marzipan."
+   ],
+   "notes": "Enough for 3 tiers, 7 ½ lbs frosting.\n„German book said you can buy it“ · von Kerstin, Cake Bible\nKerstin wedding cake: Walnuts, Pineapple, Karott with Cream Cheese",
+   "pages": [
+    "b:0e09fa76ba6fab6e",
+    "b:d59ad7a68df3216b"
+   ],
+   "order": 103
+  },
+  {
+   "id": "seed1-peanut-butter-frosting",
+   "title": "Peanut Butter Frosting",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "1 box powdered sugar (250 g)",
+    "1 heaping tablespoon Crisco",
+    "2 Tblsp. peanut butter",
+    "1 tsp. vanilla",
+    "Pinch of salt",
+    "1 Tblsp oleo – margarin",
+    "Water as needed"
+   ],
+   "steps": [
+    "Mix all ingredients except water. Beat with a mixer.",
+    "Add water a little at a time until icing is of spreading consistency."
+   ],
+   "notes": "",
+   "pages": [
+    "b:1649ac324f4a05d0"
+   ],
+   "order": 104
+  },
+  {
+   "id": "seed1-cream-cheese-frosting",
+   "title": "Cream Cheese Frosting",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "16 oz cream cheese",
+    "1 c. powdered sugar",
+    "3 ½ T. heavy cream",
+    "2 T. grated orange rind",
+    "1 t. cinnamon",
+    "2 t. vanilla"
+   ],
+   "steps": [
+    "Whip cream cheese, slowly adding sugar until fluffy.",
+    "Add orange rind, cinnamon + vanilla. Mix well."
+   ],
+   "notes": "",
+   "pages": [
+    "b:31deefe440b1c06c"
+   ],
+   "order": 105
+  },
+  {
+   "id": "seed1-my-own-wedding-cake-janelle",
+   "title": "My Own Wedding Cake (Janelle)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "2 cups flour + (400 g Mehl)",
+    "1 ½ tsp. baking powder (1 ½ Teelöffel Backpulver)",
+    "¼ tsp. soda (¼ Teelöffel Speisenatron)",
+    "½ cup shortening (100 g Pflanzenfett ungehärtet)",
+    "¼ cup butter / margarine (50 g Butter)",
+    "1 ½ cup sugar (275 g Zucker)",
+    "5 egg whites (5 Eiweiß)",
+    "1 cup buttermilk (250 ml Buttermilch)",
+    "Vanille"
+   ],
+   "steps": [
+    "Sift flour, baking powder, soda, set aside.",
+    "Beat butter for 30 sec. + add sugar + vanilla, beat fluffy.",
+    "In 3rd bowl beat egg whites for 2 min. on med. speed.",
+    "Add dry ingredients, egg whites + buttermilk alternately to the butter/sugar mixture. Beat after each addition just until combined.",
+    "Bake at 375 for 30 min or until done. Makes 9×13 pan."
+   ],
+   "notes": "„Nicht zu viel Teig, backt nicht durch. Lieber eine dünne Schicht, wie eine dicke Schicht Teig!“ · „Einfrieren: bröselt nicht so“\nTips: If you want a taller piece of cake do one and half recipe. Grease + flour the pan so that the cake comes out without problems of sticking. Bake at a lower temp. for a little longer so that the middle isn't like a mountain. Cake is more moist if it has been frozen. Cake is much easier to frost when partially frozen.",
+   "pages": [
+    "b:17077f966cfa3723",
+    "b:9700e23a20e59923"
+   ],
+   "order": 106
+  },
+  {
+   "id": "seed1-nusscream",
+   "title": "Nußcream",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "300 ml Milch",
+    "300 g Zucker",
+    "450 g Haselnüsse",
+    "200 g Butter"
+   ],
+   "steps": [
+    "Milch mit Zucker aufkochen.",
+    "Haselnüsse hineingeben (aufkochen), abkühlen.",
+    "Butter schaumig schlagen und hineinrühren."
+   ],
+   "notes": "",
+   "pages": [
+    "b:1e54306586339f81"
+   ],
+   "order": 107
+  },
+  {
+   "id": "seed1-schokoladencream-peter-sandy-hochzeitstorte",
+   "title": "Schokoladencream (Peter + Sandy Hochzeitstorte)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "1 Pk. Vanille Pudding",
+    "½ l Milch",
+    "2 Eigelb",
+    "150 g Zucker (100 g Zucker)",
+    "250 g Butter (125 g)",
+    "40 g Kakaopulver / Zartbitter Schoko Kuvertüre",
+    "1 Biskuitboden",
+    "Tränke: 50 g Zucker",
+    "Tränke: ½ Tasse Wasser (Früchtesaft)"
+   ],
+   "steps": [
+    "Puddingpulver mit 3 EL Milch anrühren, mit den Eigelb verquirlen. Restliche Milch mit Zucker zum Kochen bringen, Puddingpulver einrühren und aufkochen lassen.",
+    "Den Pudding abkühlen lassen. Butter schaumig rühren. Wenn Pudding + Butter dieselbe Temp. haben, zusammenrühren. Kakaopulver dazu.",
+    "Den Biskuitboden in kleine Würfel schneiden. Zucker mit H₂O aufkochen, Biskuitwürfel damit übergießen und zugedeckt 30 Min. ziehen lassen.",
+    "Biskuitwürfel vorsichtig unter die Buttercreme mischen."
+   ],
+   "notes": "Weniger Zucker + die ½ Butter und dann mit Kirschsaft – mit Kirschen nicht so süß.",
+   "pages": [
+    "b:c27107a876df18a5",
+    "b:d30f0aaa71db9a06"
+   ],
+   "order": 108
+  },
+  {
+   "id": "seed1-wedding-cake-frosting-from-janelle",
+   "title": "Wedding Cake Frosting from Janelle",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "4 cups of powder sugar (= 1 Pk.)",
+    "½ cup Criscoe",
+    "¼ cup water",
+    "2 Tbl white vanille",
+    "1 Tbl white corn syrup"
+   ],
+   "steps": [],
+   "notes": "„Super!!“\nFrozen cake thaw for 1–2 hours but frosting on will keep moist and fresh up to 3 days!!\nRückseite: 4× Rezept ist mehr wie genug, auch zum viel Spritzen. 8–9 Puderzuckerpackungen.",
+   "pages": [
+    "b:e12f9b2227d59b4f",
+    "b:84af8b1fd6f41e63"
+   ],
+   "order": 109
+  },
+  {
+   "id": "seed1-7-minute-frosting",
+   "title": "7 Minute Frosting",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "2 unbeaten egg whites",
+    "1 ½ cups sugar",
+    "2 tsp. light corn syrup / ¼ tsp. cream of tartar",
+    "⅓ cup cold water",
+    "Dash of salt",
+    "1 tsp. vanilla"
+   ],
+   "steps": [
+    "Place all ingredients except vanilla in top of double boiler (not over heat). Beat 1 min. with elect. beater to blend.",
+    "Place over boiling water and cook, beating constantly, till frosting forms stiff peaks, about 7 min. (don't overcook).",
+    "Remove from boiling water, pour into mixing bowl (if you wish). Add vanilla, beat till it is of spreading consistency, about 2 min."
+   ],
+   "notes": "",
+   "pages": [
+    "b:7afad02400770e4a",
+    "b:1ff08c0956ee1ee4"
+   ],
+   "order": 110
+  },
+  {
+   "id": "seed1-mousse-au-chocolat",
+   "title": "Mousse au Chocolat",
+   "category": "Desserts",
+   "time": "",
+   "servings": "6 Portionen",
+   "ingredients": [
+    "2 Tafeln Zartbitterschokolade (200 g)",
+    "4 Eier",
+    "1 Becher Schlagsahne",
+    "50 Gramm Zucker",
+    "2 Esslöffel kochendes Wasser",
+    "1 Esslöffel Orangenlikör"
+   ],
+   "steps": [
+    "Zuerst die Schokolade im Wasserbad zum Schmelzen bringen. Die Eier nach Eiweiß und Eigelb trennen, das Eiweiß schaumig schlagen. Die Sahne steif schlagen. Sahne und Eischnee kühl stellen.",
+    "Aus dem Zucker, dem Eigelb, dem Likör und dem Wasser eine schaumige Masse rühren. Die geschmolzene Schokolade dazugeben und kräftig verrühren.",
+    "Langsam das Eiweiß mit einem Schneebesen unter die zähe braune Masse heben, danach die steif geschlagene Sahne.",
+    "In kleine Dessertschalen füllen und mindestens vier Stunden in den Kühlschrank stellen, damit die Mousse fest wird.",
+    "Vor dem Servieren die Schalen rechtzeitig aus dem Kühlschrank nehmen, damit die Mousse fast Zimmertemperatur annehmen kann."
+   ],
+   "notes": "",
+   "pages": [
+    "b:e7cf1e3bdcf042f4"
+   ],
+   "order": 111
+  },
+  {
+   "id": "seed1-milchreis",
+   "title": "Milchreis",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "1 lit Milch",
+    "⅔–¾ Tasse Reis",
+    "Vanille",
+    "⅓ cup Zucker"
+   ],
+   "steps": [],
+   "notes": "",
+   "pages": [
+    "b:e138f6e126bcdb33"
+   ],
+   "order": 112
+  },
+  {
+   "id": "seed1-perfekt-vanille-pudding",
+   "title": "Perfekt Vanille Pudding",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "1 Liter Milch",
+    "4 Eßl Stärke",
+    "½ Tasse Zucker",
+    "2 Eier",
+    "2 Vanille",
+    "etwas Butter"
+   ],
+   "steps": [],
+   "notes": "Dr. Oetker",
+   "pages": [
+    "b:15a2560cbc24306f"
+   ],
+   "order": 113
+  },
+  {
+   "id": "seed1-pudding-schoko-und-vanille",
+   "title": "Pudding (Schoko und Vanille)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Schoko: ½ sugar",
+    "Schoko: ½ flour",
+    "Schoko: ¼ coco",
+    "Schoko: 1 Liter Milch",
+    "Schoko: 2 eggs",
+    "Schoko: Vanille",
+    "Vanille: ½ sugar",
+    "Vanille: ¾ flour",
+    "Vanille: 1 Liter Milch",
+    "Vanille: eggs as you wish!",
+    "Vanille: Vanille"
+   ],
+   "steps": [],
+   "notes": "",
+   "pages": [
+    "b:87bca94c408d5c35"
+   ],
+   "order": 114
+  },
+  {
+   "id": "seed1-cream-of-wheat-pudding",
+   "title": "Cream of Wheat Pudding",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "1 ½ qts milk (= 6 cups)",
+    "⅔ cup cream of wheat",
+    "⅓ cup sugar",
+    "3 eggs",
+    "little almond extract",
+    "Cooked cherries with red food coloring"
+   ],
+   "steps": [
+    "Beat the whites.",
+    "The longer you cook the cream of wheat in milk, the tastier your pudding will be.",
+    "Then add well beaten egg yolks when finished cooking: pour pudding in well beaten egg yolks very slowly.",
+    "Then add stiffly beaten egg whites."
+   ],
+   "notes": "Die Karte hat oben einen Fleck, ein paar Wörter sind schwer zu lesen.",
+   "pages": [
+    "b:307d3b8888f17f52"
+   ],
+   "order": 115
+  },
+  {
+   "id": "seed1-buster-bar-dessert-oma-busenitz",
+   "title": "Buster Bar Dessert (Oma Busenitz)",
+   "category": "Desserts",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "First layer: 1 lb. pkg Oreo cookies, crushed",
+    "First layer: 1 (8 oz.) tub Cool Whip",
+    "Second layer: ½ gal. vanilla ice cream",
+    "Third layer: 2 c. powdered sugar",
+    "Third layer: ⅔ c. chocolate chips",
+    "Third layer: 1 (13 oz.) Carnation evaporated milk",
+    "Third layer: ½ c. margarine",
+    "Third layer: ½ tsp. vanilla",
+    "Spanish peanuts"
+   ],
+   "steps": [
+    "Make third layer first, so as to cool. Mix all ingredients for third layer and boil 8 min, stirring constantly, and then set aside to cool.",
+    "For first layer, crush cookies and mix with Cool Whip and pack into a 9×13 inch pan and freeze.",
+    "For second layer, spread ice cream on the crust and freeze.",
+    "Spread third layer over ice cream. Sprinkle Spanish peanuts over top, and then freeze and serve."
+   ],
+   "notes": "",
+   "pages": [
+    "b:1a24599a88878326",
+    "b:a695c417a63175fb"
+   ],
+   "order": 116
+  },
+  {
+   "id": "seed1-kichererbsensalat",
+   "title": "Kichererbsensalat",
+   "category": "Salads",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "400 g Kichererbsen, gekocht",
+    "200 g Zwiebel(n), rote, in dünne Spalten geschnitten",
+    "3 Knoblauchzehe(n), fein gehackt",
+    "1 Chilischote(n), rote, entkernt, fein gewürfelt",
+    "7 EL Olivenöl",
+    "7 EL Essig",
+    "1 Zitronensaft von einer Zitrone und Schale",
+    "1 TL Zucker",
+    "Salz, schwarzer Pfeffer",
+    "125 g Cocktailtomaten, geviertelt",
+    "1 m.-große Möhre(n), in feine Streifen geschnitten",
+    "3 Frühlingszwiebel(n), in Röllchen geschnitten",
+    "3 EL Petersilie, glatt, gehackt",
+    "1 EL Minze, gehackt",
+    "125 g Feta-Käse, in 15 mm große Würfel geschnitten",
+    "1 Paprikaschote(n)"
+   ],
+   "steps": [
+    "Das Öl in einer Pfanne erhitzen, Zwiebeln, Knoblauch und Chili darin kurz anschwitzen, mit Zucker bestreuen und leicht glasieren. Mit Essig ablöschen, mit Salz und Pfeffer würzen und 3–4 Minuten köcheln lassen.",
+    "Kichererbsen zugeben und in der Pfanne leicht erwärmen. In eine Schüssel umfüllen.",
+    "Tomatenviertel, Möhre und Frühlingszwiebeln dazu geben und mit den Kräutern und Fetawürfeln untermischen. Noch mal mit Salz und Pfeffer abschmecken.",
+    "Auf einer Platte anrichten. Die Zitronenzesten drüber streuen. Lauwarm servieren oder noch zwei Stunden durchziehen lassen. Hat beides seinen Reiz."
+   ],
+   "notes": "Wer keine gekochten Kichererbsen hat, kocht sie so: 150 g Kichererbsen 12 Stunden in Wasser einweichen. Mit frischem Wasser, etwas Salz, Nelke, Knoblauch, Möhre, Sellerie, Pfeffer, Thymian und Petersilie in ein bis eineinhalb Stunden weich kochen, kommt drauf an, wie alt die Kichererbsen sind. Sie sollten aber noch Biss behalten. Praktisch ist es, gleich eine größere Menge zu kochen – der Rest lässt sich wunderbar portionsweise einfrieren.",
+   "pages": [
+    "b:34730c76fd39b1bf"
+   ],
+   "order": 117
+  },
+  {
+   "id": "seed1-mediterranean-quinoa-salad",
+   "title": "Mediterranean Quinoa Salad",
+   "category": "Salads",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "1 cup uncooked quinoa",
+    "2 cups water",
+    "1 big onion, diced",
+    "1 lemon, squeezed",
+    "10 olives, pitted and sliced",
+    "2 tbsp extra virgin olive oil",
+    "1 cucumber, peeled and diced",
+    "2 big tomatoes, quartered",
+    "⅓ cup crumbled feta",
+    "¼ cup chopped fresh mint",
+    "¼ cup chopped fresh parsley or cilantro",
+    "1 garlic clove, pressed",
+    "salt and pepper"
+   ],
+   "steps": [
+    "Fill a medium pot with water, add quinoa and salt to taste and bring to a boil. When the water boils, reduce heat to low and cover; simmer covered 15 minutes. Remove from heat and keep covered an additional 5 minutes without lifting the lid; then fluff with a fork and set aside in a large mixing bowl to cool.",
+    "While the quinoa cools, dice all the vegetables. Add the onion, olives, cucumber, tomatoes to the cooled quinoa, and squeeze the lemon over it.",
+    "Drizzle the olive oil over the quinoa, then add feta and the spices to taste and toss well. Taste for salt and adjust as needed, add more lemon juice if needed."
+   ],
+   "notes": "Mom drew a red heart on this one ♡",
+   "pages": [
+    "b:c069cced90e78abe"
+   ],
+   "order": 118
+  },
+  {
+   "id": "seed1-iceberg-salad-jurgen-haizmann",
+   "title": "Iceberg Salad (Jürgen Haizmann)",
+   "category": "Salads",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "Iceberg salad",
+    "1 kg Karotten, geraspelt",
+    "Emmentaler 300–400 g, geraspelt",
+    "Sonnenblumenkerne",
+    "Dressing: 1 Tasse Essig",
+    "Dressing: 2 Tassen Öl",
+    "Dressing: 1 Tasse Zucker",
+    "Dressing: 1 Eßl Salz",
+    "Dressing: 2 Eßl Senf"
+   ],
+   "steps": [
+    "Dressing: alles schlagen, stehen lassen, noch mal schlagen."
+   ],
+   "notes": "",
+   "pages": [
+    "b:4138e5d5993f3694"
+   ],
+   "order": 119
+  },
+  {
+   "id": "seed1-tabbouleh",
+   "title": "Tabbouleh",
+   "category": "Salads",
+   "time": "",
+   "servings": "",
+   "ingredients": [
+    "100 g Bulgar Wheat",
+    "4 spring onions, finely chopped",
+    "1 bunch flat-leaf parsley, chopped",
+    "1 bunch mint, chopped",
+    "1 cucumber, deseeded and diced",
+    "2 cloves garlic, crushed",
+    "4 tbsp lemon juice",
+    "6 tbsp extra virgin olive oil",
+    "1 tbsp tamari",
+    "Salt & Pepper"
+   ],
+   "steps": [
+    "Prepare the bulgar wheat. Place in a bowl, cover with cold water and leave for one hour. Drain in a colander lined with a tea towel and squeeze out any excess water.",
+    "In a large bowl, mix the onions, herbs, cucumber and garlic into the bulgar. Combine the lemon juice, olive oil and tamari, and pour over the salad.",
+    "Season well, toss and leave for one hour for the flavours to develop. Taste and adjust the seasoning before serving."
+   ],
+   "notes": "(Naturally Good Food)",
+   "pages": [
+    "b:7447885e6ed412e8"
+   ],
+   "order": 120
   }
  ],
  "fixes": [
