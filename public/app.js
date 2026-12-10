@@ -266,7 +266,7 @@ let seeding = false, seedRecipes = [], seedFixes = [], seedDone = [], seedLoaded
 function rebuildRecipes() {
   const virt = seedRecipes.filter(r => !seedDone.includes(r.id) && !dbRecipes.some(x => x.id === r.id)).map((r, i) => ({
     id: r.id, title: r.title, category: r.category || "Other", time: r.time || "", servings: r.servings || "", ingredients: arr(r.ingredients), steps: arr(r.steps), notes: r.notes || "", story: "", url: "", image: "",
-    source: "paper", pages: arr(r.pages), lovedBy: [], occasions: [], fav: false, addedBy: "Mama", created: Date.now() - 86400000 - (r.order || i) * 60000, _virtual: true
+    source: "paper", pages: arr(r.pages), lovedBy: [], occasions: arr(r.occasions), fav: false, addedBy: "Mama", created: Date.now() - 86400000 - (r.order || i) * 60000, _virtual: true
   }));
   recipes = [...dbRecipes, ...virt];
 }
@@ -290,7 +290,7 @@ async function maybeSeed() {
     if (!todo.length) return;
     const base = Date.now() - 86400000;
     for (const r of todo) {
-      await setDoc(doc(db, "recipes", r.id), { title: r.title, category: r.category || "Other", time: r.time || "", servings: r.servings || "", ingredients: arr(r.ingredients), steps: arr(r.steps), notes: r.notes || "", story: "", url: "", image: "", source: "paper", pages: arr(r.pages), lovedBy: [], occasions: [], fav: false, addedBy: "Mama", created: base - (r.order || 0) * 60000, updated: Date.now() });
+      await setDoc(doc(db, "recipes", r.id), { title: r.title, category: r.category || "Other", time: r.time || "", servings: r.servings || "", ingredients: arr(r.ingredients), steps: arr(r.steps), notes: r.notes || "", story: "", url: "", image: "", source: "paper", pages: arr(r.pages), lovedBy: [], occasions: arr(r.occasions), fav: false, addedBy: "Mama", created: base - (r.order || 0) * 60000, updated: Date.now() });
     }
     await setDoc(doc(db, "settings", "seed"), { done: [...new Set([...have, ...todo.map(r => r.id)])] });
     toast(`${todo.length} of Mom's paper recipes were added ♡`);
