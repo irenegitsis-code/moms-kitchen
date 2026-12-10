@@ -180,7 +180,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const fmtDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : ""; };
 const DEFAULT_FAMILY = ["Mama", "Wiron", "Lydia", "Irene", "Daphne", "Victor", "Jason"].map(name => ({ name, photo: bFace(name), email: "", birthday: "" }));
 let recipes = [], cooked = [], comments = [], surprises = [], surpriseKey = "", surpriseUnsub = null, family = { members: DEFAULT_FAMILY, photo: "b:" + BUILTIN.family, moments: [], hidden: [] };
-let loaded = false, familyLoaded = false, draft = null, filter = { q: "", cat: "", who: "", occ: "" }, ticked = new Set(), recipeTab = "ing", whoSel = "";
+let loaded = false, familyLoaded = false, draft = null, filter = { q: "", cat: "", who: "", occ: "" }, ticked = new Set(), recipeTab = "ing", whoSel = "", lastRecipeId = "";
 let myEmail = "", whoAsked = false, whoMap = {}, whoLoaded = false, slideTimer = null, slideIdx = 0;
 const imgCache = new Map();
 const unsubs = [];
@@ -725,9 +725,8 @@ function viewMyRecipe({ id }) {
   if (!r) { $("#view").innerHTML = `<div class="empty">${mineBlocked || myRecipes.length || !mineUnsub ? "" : `<div class="spin"></div>`}<h2>This recipe isn't here</h2><p><a class="btn olive" href="#mine">Back to My Kitchen</a></p></div>`; return; }
   const c = cat(r.category), pages = arr(r.pages), ings = arr(r.ingredients), steps = arr(r.steps);
   if (!pages.length && recipeTab === "pages") recipeTab = "ing";
-  $("#view").innerHTML = `<div class="recipe">
+  $("#view").innerHTML = `<div class="row rbar"><a class="btn small ghost" href="#mine">${ic("back", 18)}My Kitchen</a></div><div class="recipe">
   <div style="display:flex;flex-direction:column;gap:18px">
-    <div class="row"><a class="btn small ghost" href="#mine">${ic("back", 18)}My Kitchen</a></div>
     ${socialEmbed(r) ? "" : webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${r.source === "paper" ? "Photo of a recipe" : srcLabel(r)}</span>
@@ -762,11 +761,12 @@ function viewRecipe({ id }) {
   if (!r) { $("#view").innerHTML = `<div class="empty"><h2>This recipe isn't here any more</h2><p><a class="btn olive" href="#home">Back home</a></p></div>`; return; }
   const c = cat(r.category), lovers = loversOf(r), pages = arr(r.pages), ings = arr(r.ingredients), steps = arr(r.steps);
   const posts = cooked.filter(x => x.recipeId === r.id);
+  /* a handwritten recipe opens on Mom's page first; switching to "Recipe" stays until another recipe is opened */
+  if (lastRecipeId !== r.id) { lastRecipeId = r.id; recipeTab = pages.length && r.source === "paper" ? "pages" : "ing"; }
   if (!pages.length && recipeTab === "pages") recipeTab = "ing";
-  $("#view").innerHTML = `<div class="recipe">
+  $("#view").innerHTML = `<div class="row rbar" style="justify-content:space-between"><a class="btn small ghost" href="#recipes">${ic("back", 18)}All recipes</a>
+      <button class="icon-btn" id="fav" type="button" aria-label="${isFav(r) ? "Remove from my favourites" : "Add to my favourites"}" style="color:var(--terra)">${isFav(r) ? ICON_FILLED_HEART.replace('width="18" height="18"', 'width="22" height="22"') : ic("heart", 22, 2.4)}</button></div><div class="recipe">
   <div style="display:flex;flex-direction:column;gap:18px">
-    <div class="row" style="justify-content:space-between"><a class="btn small ghost" href="#recipes">${ic("back", 18)}All recipes</a>
-      <button class="icon-btn" id="fav" type="button" aria-label="${isFav(r) ? "Remove from my favourites" : "Add to my favourites"}" style="color:var(--terra)">${isFav(r) ? ICON_FILLED_HEART.replace('width="18" height="18"', 'width="22" height="22"') : ic("heart", 22, 2.4)}</button></div>
     ${socialEmbed(r) ? "" : webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${srcLabel(r)}${r.addedBy && r.addedBy !== "Mama" ? " · added by " + esc(dn(r.addedBy)) : ""}</span>
@@ -786,7 +786,7 @@ function viewRecipe({ id }) {
   </div>
   <div style="display:flex;flex-direction:column;gap:16px">
     ${socialVideo(r)}
-    ${pages.length ? `<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="ing" aria-selected="${recipeTab === "ing"}">Recipe</button><button type="button" role="tab" data-tab="pages" aria-selected="${recipeTab === "pages"}">Mom's page${pages.length > 1 ? "s" : ""}</button></div>` : ""}
+    ${pages.length ? `<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="pages" aria-selected="${recipeTab === "pages"}">Mom's page${pages.length > 1 ? "s" : ""}</button><button type="button" role="tab" data-tab="ing" aria-selected="${recipeTab === "ing"}">Recipe</button></div>` : ""}
     ${recipeTab === "pages" ? `<div class="pages">${pages.map(p => `<button type="button" data-big="${esc(p)}" style="border:0;padding:0;background:none"><img alt="Original recipe page" data-img="${esc(p)}"></button>`).join("")}</div>` : `
       ${ings.length ? `<h2>Ingredients</h2><ul class="ings" id="ings">${ings.map((t, i) => `<li data-k="${i}" class="${ticked.has(r.id + ":" + i) ? "done" : ""}"><span class="tick">${ic("check", 15, 3)}</span><span>${esc(t)}</span></li>`).join("")}</ul>
 ` : ""}
@@ -936,25 +936,38 @@ function splitCaption(text) {
   t = t.replace(/[\p{Extended_Pictographic}][️‍\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}]*/gu, "\n");
   t = t.replace(/[•●▪︎◦►➡→✔✓☑]|(^|\s)[-–—*]\s+/gu, "\n");
   t = t.replace(HEAD, "\n$1:\n");
+  t = t.replace(/(?<=[\p{Ll}\d)])\s+((?:\p{Lu}[\p{L}'’-]*\s+){0,3}\p{Lu}[\p{L}'’-]*\s*[:：])(?=\s|$)/gu, "\n$1\n");
   t = t.replace(/\s+(?=(?:step\s*)?\d{1,2}[.)]\s+\p{L})/giu, "\n");
   let lines = t.split("\n").map(l => l.replace(/(\s*#[\p{L}\p{N}_]+)+\s*$/u, "").replace(/\s+/g, " ").trim()).filter(l => l && !/^(#[\p{L}\p{N}_]+\s*)+$/u.test(l) && /[\p{L}\p{N}]/u.test(l));
+  /* where the quantities stop and the method starts ("… 300g flour Mix butter and sugar. …"), start a new line */
+  const VERB = "Mix|Add|Bake|Blend|Serve|Stir|Combine|Heat|Cook|Put|Place|Pour|Whisk|Preheat|Fold|Beat|Roll|Chop|Cut|Fry|Boil|Simmer|Season|Top|Spread|Let|Then|Mische|Mischen|Gib|Gebe|Backe|Backen|Rühre|Rühren|Erhitze|Koche|Schneide|Vermische|Dann";
+  lines = lines.flatMap(l => { const m = new RegExp(`(?:(?<=\\.)|(?<=[\\p{L}\\d)])(?<!\\b(?:to|and|und|zum|for)))\\s+(?=(?:${VERB})\\b)`, "u").exec(l); return m && m.index > 0 && QTY.test(l) ? [l.slice(0, m.index).trim(), l.slice(m.index).trim()] : (() => { const k = l.search(new RegExp(`\\.\\s+(?=(?:${VERB})\\b)`, "u")); return k > 0 ? [l.slice(0, k + 1).trim(), l.slice(k + 1).trim()] : [l]; })(); });
   const isHead = (l, re) => re.test(l.replace(/[:：.!\s]+$/u, "").trim());
   const splitIng = l => {
-    if (l.includes(",") || l.includes(";")) { const parts = l.split(/\s*[,;]\s*(?![^()]*\))/).filter(Boolean); if (parts.length > 1 && parts.every(p => p.length <= 60)) return parts; }
+    if (l.includes(",") || l.includes(";")) {
+      const PREP = /^(thinly|finely|roughly|coarsely|freshly|chopped|sliced|diced|minced|quartered|halved|grated|shredded|peeled|crushed|cubed|melted|softened|divided|drained|rinsed|beaten|packed|sifted|to taste|optional|cut |at room|room temp|or more|or less|plus more|fein|grob|frisch|gehackt|gewürfelt|geschnitten|gerieben|halbiert|geviertelt|geschält|zerdrückt|geschmolzen|weich|nach geschmack|nach belieben)/i;
+      const parts = l.split(/\s*[,;]\s*(?![^()]*\))/).filter(Boolean).reduce((a, p) => { if (a.length && PREP.test(p)) a[a.length - 1] += ", " + p; else a.push(p); return a; }, []);
+      if (parts.length > 1 && parts.every(p => p.length <= 70)) return parts; if (parts.length === 1) return parts;
+    }
     const tok = l.split(" "), out = []; let cur = [];
     tok.forEach((w, i) => { const startsQty = /^[\d½¼¾⅓⅔]/.test(w) && !/^[\d½¼¾⅓⅔.,/]+$/.test(tok[i - 1] || "x") && cur.length && !/^(x|à|je|per|von|of|bis|to|-|–)$/i.test(tok[i - 1] || ""); if (startsQty && cur.length >= 2) { out.push(cur.join(" ")); cur = []; } cur.push(w); });
     if (cur.length) out.push(cur.join(" "));
     return out.length > 1 && out.every(p => p.length <= 60) ? out : [l];
   };
+  const hasQty = l => QTY.test(l) || (l.length < 400 && splitIng(l).some(p => QTY.test(p)));
   const splitSteps = l => { const s = l.replace(/^(?:step\s*)?\d{1,2}[.)]\s*/i, ""); const parts = s.split(/(?<=[.!?])\s+(?=[\p{Lu}])/u).filter(Boolean); return parts.length > 1 && !/^\d/.test(l) ? parts : [s]; };
   const pre = [], ing = [], steps = [];
   const hasHeads = lines.some(l => isHead(l, H_ING) || isHead(l, H_STEP));
   let mode = "pre";
-  for (const l of lines) {
+  for (let li = 0; li < lines.length; li++) {
+    const l = lines[li];
     if (isHead(l, H_ING)) { mode = "ing"; if (!/^(ingredients?|zutaten|you(?:'ll)? need|what you(?:'ll)? need|einkaufsliste)$/i.test(l.replace(/[:：\s]+$/, ""))) ing.push(l.replace(/[:：\s]+$/, ":")); continue; }
     if (isHead(l, H_STEP)) { mode = "step"; continue; }
+    if (new RegExp(`^(?:${VERB})\\b`, "u").test(l) && mode !== "pre") { steps.push(...splitSteps(l)); mode = "step"; continue; }
+    /* a short "Garlic Sauce:" line right before quantities is a sub-heading of the ingredients */
+    if (/^[\p{L}'’&\- ]{2,40}[:：]$/u.test(l) && hasQty(lines[li + 1] || "") && mode !== "step") { ing.push(l); mode = "ing"; continue; }
     if (!hasHeads) {
-      if (QTY.test(l) && l.length <= 90) { ing.push(...splitIng(l)); mode = "ing"; continue; }
+      if ((QTY.test(l) && (l.length <= 90 || splitIng(l).length > 1)) || (mode === "ing" && splitIng(l).length > 1 && hasQty(l))) { ing.push(...splitIng(l)); mode = "ing"; continue; }
       if (mode === "pre" && !ing.length) { pre.push(l); continue; }
       steps.push(...splitSteps(l)); mode = "step"; continue;
     }
