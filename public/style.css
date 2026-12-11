@@ -427,3 +427,5 @@ h1,h2,h3{letter-spacing:-.01em}
 
 /* back button and heart stay at the top while scrolling a recipe */
 .rbar{position:sticky;top:0;z-index:30;padding:calc(env(safe-area-inset-top) + 8px) 0 10px;margin:calc(-8px - env(safe-area-inset-top)) 0 10px;background:linear-gradient(var(--bg) 80%,#efeadb00)}
+.abc-head{font-family:Fraunces,Georgia,serif;font-size:30px;color:var(--deep);margin:22px 0 10px;padding-bottom:4px;border-bottom:2px dashed var(--line)}
+.abc-head:first-child{margin-top:4px}

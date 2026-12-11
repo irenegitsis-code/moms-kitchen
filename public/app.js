@@ -558,8 +558,13 @@ function matches(r) {
   return (!filter.cat || r.category === filter.cat) && (!filter.occ || arr(r.occasions).includes(filter.occ)) && (!filter.who || loversOf(r).includes(filter.who))
     && (!filter.q.trim() || searchScore(r, filter.q) > 0);
 }
-const sorted = list => filter.q.trim()
+/* first letter for the A–Z list: accents dropped, Greek titles go by their first Latin letter, anything else under "#" */
+const abcKey = r => String(r.title || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+const abcLetter = r => { const c = (abcKey(r).match(/[A-Za-z]/) && /^[A-Za-z]/.test(abcKey(r))) ? abcKey(r)[0].toUpperCase() : "#"; return c; };
+const byTitle = (a, b) => abcKey(a).localeCompare(abcKey(b), "de", { sensitivity: "base", numeric: true });
+const sorted = (list, abc = false) => filter.q.trim()
   ? list.map(r => [searchScore(r, filter.q), r]).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).map(x => x[1])
+  : abc ? list.slice().sort((a, b) => (abcLetter(a) === "#") - (abcLetter(b) === "#") || byTitle(a, b))
   : list.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
 function suggest(q, box, input) {
   const mineMode = route().name === "mine", pre = mineMode ? "#mrecipe/" : "#recipe/";
@@ -587,8 +592,12 @@ function bindFilters(rerender) {
   const o = $("#occs"); if (o) o.onclick = e => { const b = e.target.closest("[data-occ]"); if (!b) return; filter.occ = !b.dataset.occ || filter.occ === b.dataset.occ ? "" : b.dataset.occ; rerender(); };
   const cl = $("#clearF"); if (cl) cl.onclick = () => { filter = { q: "", cat: "", who: "", occ: "" }; render(); };
 }
-function results(list, emptyText) {
+function results(list, emptyText, abc = false) {
   if (!list.length) return `<div class="empty"><h2>Nothing here yet</h2><p>${emptyText}</p>${canAdd() ? `<button class="btn olive" type="button" data-action="add">+ Add a recipe</button>` : ""}</div>`;
+  if (abc && !filter.q.trim()) {
+    const groups = []; list.forEach(r => { const l = abcLetter(r); if (!groups.length || groups[groups.length - 1][0] !== l) groups.push([l, []]); groups[groups.length - 1][1].push(r); });
+    return groups.map(([l, rs]) => `<h3 class="abc-head" id="abc-${l === "#" ? "other" : l}">${l}</h3><div class="grid">${rs.map(card).join("")}</div>`).join("");
+  }
   return `<div class="grid">${list.map(card).join("")}</div>`;
 }
 function post(c, withRecipe = true) {
@@ -691,16 +700,16 @@ function whoResults() {
     + (l.length ? `<div class="grid">${l.map(card).join("")}</div>` : `<p class="muted" style="margin:0">No favourites saved for ${esc(dn(whoSel))} yet. When ${esc(dn(whoSel))} taps the heart on a recipe, it shows up here.</p>`);
 }
 function viewList(title, pred) {
-  const list = sorted(recipes.filter(pred).filter(matches));
+  const list = sorted(recipes.filter(pred).filter(matches), true);
   $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<h1>${esc(title)}</h1></div>${searchBox()}</div>${chips()}
   ${filter.who ? `<div class="row"><span class="chip plain">Loved by ${esc(filter.who)}</span><button class="btn small ghost" id="clearWho" type="button">Show everyone's</button></div>` : ""}
-  <div id="res">${results(list, recipes.length ? "No recipe matches here." : "Add the first recipe and it shows up here.")}</div>`;
-  bindFilters(soft => { if (soft) { $("#res").innerHTML = results(sorted(recipes.filter(pred).filter(matches)), "No recipe matches here."); hydrateImages($("#res")); } else render(); });
+  <div id="res">${results(list, recipes.length ? "No recipe matches here." : "Add the first recipe and it shows up here.", true)}</div>`;
+  bindFilters(soft => { if (soft) { $("#res").innerHTML = results(sorted(recipes.filter(pred).filter(matches), true), "No recipe matches here.", true); hydrateImages($("#res")); } else render(); });
   const cw = $("#clearWho"); if (cw) cw.onclick = () => { filter.who = ""; render(); };
 }
 /* ---------- My Kitchen (private) ---------- */
 const mcard = r => card(r).replace('href="#recipe/', 'href="#mrecipe/').replace("On Mom's handwritten page", "On the photo");
-function mineList() { return sorted(myRecipes.filter(r => (!filter.cat || r.category === filter.cat) && (!filter.q.trim() || searchScore(r, filter.q) > 0))); }
+function mineList() { return sorted(myRecipes.filter(r => (!filter.cat || r.category === filter.cat) && (!filter.q.trim() || searchScore(r, filter.q) > 0)), true); }
 function mineResults() {
   const list = mineList();
   if (mineBlocked) return `<div class="empty"><h2>Almost ready</h2><p>My Kitchen still needs a one-time setup step from Irene. After that, your recipes can be saved here.</p></div>`;
