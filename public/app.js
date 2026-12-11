@@ -214,7 +214,10 @@ const member = n => family.members.find(m => m.name === n) || { name: n };
 const moments = () => [
   ...family.moments.map(m => typeof m === "string" ? { id: m, by: "", created: 0 } : m).filter(m => m && m.id).sort((a, b) => (b.created || 0) - (a.created || 0)),
   ...B_MOMENTS.filter(m => !family.hidden.includes(m.id))
-].map(m => m.by ? m : { ...m, by: "Daphne" });
+].map(m => m.by ? m : { ...m, by: "Daphne" }).sort((a, b) => shuffleKey(a.id) - shuffleKey(b.id));
+/* a new random order of the family photos each time the app is opened (stays the same while it is open) */
+const shuffleKeys = new Map();
+function shuffleKey(id) { if (!shuffleKeys.has(id)) shuffleKeys.set(id, Math.random()); return shuffleKeys.get(id); }
 
 /* images live in their own documents so recipes stay small */
 async function loadImg(id, small = false) {
