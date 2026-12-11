@@ -518,11 +518,13 @@ function chips() {
   <div class="chips scroll" id="cats"><button class="chip" type="button" data-cat="" aria-pressed="${!filter.cat}"><span class="dot" style="background:var(--accent)"></span>All</button>${CATS.filter(c => c.k !== "Other").map(c => `<button class="chip" type="button" data-cat="${c.k}" aria-pressed="${filter.cat === c.k}"><span class="dot" style="background:${c.c}"></span>${c.k}</button>`).join("")}</div>`;
 }
 const srcLabel = r => r.platform === "tiktok" ? "From TikTok" : r.platform === "instagram" ? "From Instagram" : r.source === "paper" ? "Mom's handwriting" : r.source === "web" ? "From the internet" : "Typed in";
+/* German titles get lang="de" so long words like "Buttermilchdinkelplätzchen" break with a proper hyphen */
+const titleLang = t => /[äöüßÄÖÜ]|chen\b|kuchen|brot|plätzchen|torte|suppe|salat|soße|sauce|strudel|nudeln|teig|mit |und |vom |von /i.test(t || "") ? ' lang="de"' : "";
 function card(r) {
   const lovers = loversOf(r), c = cat(r.category), ings = arr(r.ingredients);
   return `<a class="card${/^https:\/\//i.test(r.image || "") ? " has-img" : ""}" href="#recipe/${encodeURIComponent(r.id)}" style="--cat:${c.c}">${webImg(r, "cimg")}
     <div class="kind"><span class="dot"></span>${esc(c.k)}${isFav(r) ? `<span class="fav" aria-label="Favourite">${ICON_FILLED_HEART}</span>` : ""}</div>
-    <div class="t">${esc(r.title || "Untitled")}</div>
+    <div class="t"${titleLang(r.title)}>${esc(r.title || "Untitled")}</div>
     ${ings.length ? `<div class="ing">${esc(ings.slice(0, 4).join(" · "))}${ings.length > 4 ? " …" : ""}</div>` : r.source === "paper" ? `<div class="ing">On Mom's handwritten page</div>` : ""}
     <div class="foot"><span class="src">${ic(r.source === "paper" ? "pen" : r.source === "web" ? "globe" : "book", 15)}${esc([r.time, srcLabel(r)].filter(Boolean).join(" · "))}</span><span class="stack">${lovers.slice(0, 4).map(n => face(member(n))).join("")}</span></div></a>`;
 }
@@ -745,7 +747,7 @@ function viewMyRecipe({ id }) {
     ${socialEmbed(r) ? "" : webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${r.source === "paper" ? "Photo of a recipe" : srcLabel(r)}</span>
-      <h1>${esc(r.title || "Untitled")}</h1>
+      <h1${titleLang(r.title)}>${esc(r.title || "Untitled")}</h1>
       <div class="facts">
         <span class="fact" style="background:#ece0c9">${ic("clock", 20)}${esc(r.time || "–")}</span>
         <span class="fact" style="background:#e3e6d0">${ic("users", 20)}${r.servings ? "Serves " + esc(r.servings) : "–"}</span>
@@ -785,7 +787,7 @@ function viewRecipe({ id }) {
     ${socialEmbed(r) ? "" : webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <span class="kindtag" style="--cat:${c.cRaw || c.c}"><span class="dot"></span>${esc(c.k)} · ${srcLabel(r)}${r.addedBy && r.addedBy !== "Mama" ? " · added by " + esc(dn(r.addedBy)) : ""}</span>
-      <h1>${esc(r.title || "Untitled")}</h1>
+      <h1${titleLang(r.title)}>${esc(r.title || "Untitled")}</h1>
       ${arr(r.occasions).length ? `<div class="row" style="gap:6px">${arr(r.occasions).map(o => `<span class="chip plain" style="min-height:34px;padding:4px 12px;font-size:14px;box-shadow:none;border:1.5px solid var(--line)">${esc(o)}</span>`).join("")}</div>` : ""}
       <div class="facts">
         <span class="fact" style="background:#ece0c9">${ic("clock", 20)}${esc(r.time || "–")}</span>
