@@ -210,10 +210,11 @@ const meName = () => me()?.name || "";
 const canAdd = () => !me() || me().name === "Mama";
 const onlyMom = () => toast("Only Mom can add or change recipes");
 const member = n => family.members.find(m => m.name === n) || { name: n };
+/* photos without a name (the ones built in at the start) were all collected by Daphne */
 const moments = () => [
   ...family.moments.map(m => typeof m === "string" ? { id: m, by: "", created: 0 } : m).filter(m => m && m.id).sort((a, b) => (b.created || 0) - (a.created || 0)),
   ...B_MOMENTS.filter(m => !family.hidden.includes(m.id))
-];
+].map(m => m.by ? m : { ...m, by: "Daphne" });
 
 /* images live in their own documents so recipes stay small */
 async function loadImg(id, small = false) {
@@ -642,7 +643,7 @@ function viewHome() {
   ${letter(isMom || !my, "l-phone")}
   ${surprisePanel()}
   ${ms.length ? `<div class="moments-show" id="show">
-      <div class="big"><img class="bg" alt="" aria-hidden="true" data-img="${esc(ms[0].id)}" data-small id="showBg"><img alt="Family photo" data-img="${esc(ms[0].id)}" id="showImg"><div class="cap"><span><span class="k">Family moments</span><span class="w" id="showCap">${ms[0].by ? "From " + esc(ms[0].by) + " · " + ago(ms[0].created) : ""}</span></span><span class="w" id="showNum">1 / ${ms.length}</span></div></div>
+      <div class="big"><img class="bg" alt="" aria-hidden="true" data-img="${esc(ms[0].id)}" data-small id="showBg"><img alt="Family photo" data-img="${esc(ms[0].id)}" id="showImg"><div class="cap"><span><span class="k">Family moments</span><span class="w" id="showCap">${ms[0].by ? "From " + esc(dn(ms[0].by)) + (ms[0].created ? " · " + ago(ms[0].created) : "") : ""}</span></span><span class="w" id="showNum">1 / ${ms.length}</span></div></div>
       ${tile(ms[1], 1)}${tile(ms[2], 2)}
     </div>` : `<div class="panel moments-empty"><div><h2>Family moments</h2><div class="muted" style="font-size:15px">Everyone can add photos here. They change by themselves.</div></div><a class="btn olive" href="#family">${ic("photo", 20)}Add photos</a></div>`}
   ${bdays.map(({ m, next, inDays }) => { const fav = recipes.filter(r => loversOf(r).includes(m.name)); return `<div class="bday">${face(m)}<div style="flex:1 1 220px"><b>${esc(dn(m.name))}'s birthday is ${dayWord(inDays, next)}!</b>${fav.length ? `Favourite${fav.length > 1 ? "s" : ""}: ${fav.slice(0, 3).map(r => `<a href="#recipe/${encodeURIComponent(r.id)}">${esc(r.title)}</a>`).join(", ")}${fav.length > 3 ? ` <button class="linkish more-fav" type="button" data-allfav="${esc(m.name)}">and ${fav.length - 3} more</button>` : ""}` : "No favourite dish saved yet."}</div>${ic("cake", 34)}</div>`; }).join("")}
@@ -679,7 +680,7 @@ function viewHome() {
       const pre = new Image(); pre.src = src; await pre.decode?.().catch(() => { });
       img.style.opacity = 0; setTimeout(() => { img.src = src; img.style.opacity = 1; }, 400);
       setImg($("#showBg"), m, true);
-      $("#showCap").textContent = m.by ? `From ${dn(m.by)} · ${ago(m.created)}` : "";
+      $("#showCap").textContent = m.by ? `From ${dn(m.by)}${m.created ? " · " + ago(m.created) : ""}` : "";
       $("#showNum").textContent = `${slideIdx + 1} / ${ms.length}`;
       setImg($("#showS1"), ms[(slideIdx + 1) % ms.length], true); setImg($("#showS2"), ms[(slideIdx + 2) % ms.length], true);
     }, 6000);
@@ -1473,7 +1474,7 @@ function viewFamily() {
   </div>
   <div class="panel" style="display:flex;flex-direction:column;gap:14px">
     <div class="row" style="justify-content:space-between"><div><h2>Family moments</h2><div class="muted" style="font-size:15px">Everyone can add photos. The newest show on the start page and change by themselves.</div></div><button class="btn olive" id="addMoment" type="button">${ic("photo", 20)}Add photos</button></div>
-    ${ms.length ? `<div class="moments" id="moments">${ms.map(m => `<div class="moment"><img alt="" data-img="${esc(m.id)}" data-small loading="lazy">${m.by ? `<div style="font-family:Caveat,cursive;font-size:20px;text-align:center;margin-top:4px">from ${esc(dn(m.by))} ${ago(m.created)}</div>` : ""}${(m.by && m.by === meName()) || isBoss() ? `<button type="button" data-rmm="${esc(m.id)}" aria-label="Remove photo">✕</button>` : ""}</div>`).join("")}</div>` : `<p class="muted" style="margin:0">No photos yet.</p>`}
+    ${ms.length ? `<div class="moments" id="moments">${ms.map(m => `<div class="moment"><img alt="" data-img="${esc(m.id)}" data-small loading="lazy">${m.by ? `<div style="font-family:Caveat,cursive;font-size:20px;text-align:center;margin-top:4px">from ${esc(dn(m.by))}${m.created ? " " + ago(m.created) : ""}</div>` : ""}${(m.by && m.by === meName()) || isBoss() ? `<button type="button" data-rmm="${esc(m.id)}" aria-label="Remove photo">✕</button>` : ""}</div>`).join("")}</div>` : `<p class="muted" style="margin:0">No photos yet.</p>`}
   </div>`;
   $("#famPhoto").onclick = () => pickFiles(false, async ([f]) => { busy("Saving the photo…"); try { family.photo = await saveImage(f, 1600); await saveFamily(); } catch { toast("Couldn't save the photo."); } unbusy(); render(); renderShell(); });
   $("#members").onclick = e => {
