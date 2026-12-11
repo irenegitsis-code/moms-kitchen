@@ -504,7 +504,7 @@ function render() {
   clearInterval(slideTimer);
   const r = route(), v = $("#view"); v.onclick = null;
   if (!loaded && r.name !== "family") { v.innerHTML = `<div class="empty"><div class="spin"></div><h2>Warming up the kitchen…</h2></div>`; return; }
-  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true), paper: () => viewList("Mom's handwritten", x => x.source === "paper"), web: () => viewList("From the internet", x => x.source === "web"), fav: () => viewList("My favourites", isFav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, mine: viewMine, mrecipe: viewMyRecipe, medit: viewEdit, mnew: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview, "christmas-preview": viewChristmasPreview };
+  const views = { home: viewHome, recipes: () => viewList("All recipes", () => true, "new"), paper: () => viewList("Mom's handwritten", x => x.source === "paper", "abc"), web: () => viewList("From the internet", x => x.source === "web", "abc"), fav: () => viewList("My favourites", isFav), recipe: viewRecipe, edit: viewEdit, new: viewEdit, mine: viewMine, mrecipe: viewMyRecipe, medit: viewEdit, mnew: viewEdit, family: viewFamily, lately: viewLately, "birthday-preview": viewBirthdayPreview, "christmas-preview": viewChristmasPreview };
   (views[r.name] || viewHome)(r);
   hydrateImages(v);
 }
@@ -598,8 +598,12 @@ function bindFilters(rerender) {
 }
 function results(list, emptyText, abc = false) {
   if (!list.length) return `<div class="empty"><h2>Nothing here yet</h2><p>${emptyText}</p>${canAdd() ? `<button class="btn olive" type="button" data-action="add">+ Add a recipe</button>` : ""}</div>`;
-  /* newest recipes first, with a small heading so it is clear */
-  if (abc && !filter.q.trim()) return `<h3 class="abc-head">Newest first</h3><div class="grid">${list.map(card).join("")}</div>`;
+  /* "All recipes": newest first with a small heading; Mom's handwritten and From the internet: A–Z with letters */
+  if (abc === "new" && !filter.q.trim()) return `<h3 class="abc-head">Newest first</h3><div class="grid">${list.map(card).join("")}</div>`;
+  if (abc === "abc" && !filter.q.trim()) {
+    const groups = []; list.forEach(r => { const l = abcLetter(r); if (!groups.length || groups[groups.length - 1][0] !== l) groups.push([l, []]); groups[groups.length - 1][1].push(r); });
+    return groups.map(([l, rs]) => `<h3 class="abc-head">${l}</h3><div class="grid">${rs.map(card).join("")}</div>`).join("");
+  }
   return `<div class="grid">${list.map(card).join("")}</div>`;
 }
 function post(c, withRecipe = true) {
@@ -701,12 +705,12 @@ function whoResults() {
   return `<h3 class="whoh">${esc(dn(whoSel))} loves ${l.length ? `${l.length} recipe${l.length === 1 ? "" : "s"}` : "…"}</h3>`
     + (l.length ? `<div class="grid">${l.map(card).join("")}</div>` : `<p class="muted" style="margin:0">No favourites saved for ${esc(dn(whoSel))} yet. When ${esc(dn(whoSel))} taps the heart on a recipe, it shows up here.</p>`);
 }
-function viewList(title, pred) {
-  const list = sorted(recipes.filter(pred).filter(matches));
+function viewList(title, pred, mode = "") {
+  const list = sorted(recipes.filter(pred).filter(matches), mode === "abc");
   $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<h1>${esc(title)}</h1></div>${searchBox()}</div>${chips()}
   ${filter.who ? `<div class="row"><span class="chip plain">Loved by ${esc(filter.who)}</span><button class="btn small ghost" id="clearWho" type="button">Show everyone's</button></div>` : ""}
-  <div id="res">${results(list, recipes.length ? "No recipe matches here." : "Add the first recipe and it shows up here.", true)}</div>`;
-  bindFilters(soft => { if (soft) { $("#res").innerHTML = results(sorted(recipes.filter(pred).filter(matches)), "No recipe matches here.", true); hydrateImages($("#res")); } else render(); });
+  <div id="res">${results(list, recipes.length ? "No recipe matches here." : "Add the first recipe and it shows up here.", mode)}</div>`;
+  bindFilters(soft => { if (soft) { $("#res").innerHTML = results(sorted(recipes.filter(pred).filter(matches), mode === "abc"), "No recipe matches here.", mode); hydrateImages($("#res")); } else render(); });
   const cw = $("#clearWho"); if (cw) cw.onclick = () => { filter.who = ""; render(); };
 }
 /* ---------- My Kitchen (private) ---------- */
