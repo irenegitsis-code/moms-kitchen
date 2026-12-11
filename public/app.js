@@ -598,10 +598,8 @@ function bindFilters(rerender) {
 }
 function results(list, emptyText, abc = false) {
   if (!list.length) return `<div class="empty"><h2>Nothing here yet</h2><p>${emptyText}</p>${canAdd() ? `<button class="btn olive" type="button" data-action="add">+ Add a recipe</button>` : ""}</div>`;
-  if (abc && !filter.q.trim()) {
-    const groups = []; list.forEach(r => { const l = abcLetter(r); if (!groups.length || groups[groups.length - 1][0] !== l) groups.push([l, []]); groups[groups.length - 1][1].push(r); });
-    return groups.map(([l, rs]) => `<h3 class="abc-head" id="abc-${l === "#" ? "other" : l}">${l}</h3><div class="grid">${rs.map(card).join("")}</div>`).join("");
-  }
+  /* newest recipes first, with a small heading so it is clear */
+  if (abc && !filter.q.trim()) return `<h3 class="abc-head">Newest first</h3><div class="grid">${list.map(card).join("")}</div>`;
   return `<div class="grid">${list.map(card).join("")}</div>`;
 }
 function post(c, withRecipe = true) {
@@ -704,16 +702,16 @@ function whoResults() {
     + (l.length ? `<div class="grid">${l.map(card).join("")}</div>` : `<p class="muted" style="margin:0">No favourites saved for ${esc(dn(whoSel))} yet. When ${esc(dn(whoSel))} taps the heart on a recipe, it shows up here.</p>`);
 }
 function viewList(title, pred) {
-  const list = sorted(recipes.filter(pred).filter(matches), true);
+  const list = sorted(recipes.filter(pred).filter(matches));
   $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<h1>${esc(title)}</h1></div>${searchBox()}</div>${chips()}
   ${filter.who ? `<div class="row"><span class="chip plain">Loved by ${esc(filter.who)}</span><button class="btn small ghost" id="clearWho" type="button">Show everyone's</button></div>` : ""}
   <div id="res">${results(list, recipes.length ? "No recipe matches here." : "Add the first recipe and it shows up here.", true)}</div>`;
-  bindFilters(soft => { if (soft) { $("#res").innerHTML = results(sorted(recipes.filter(pred).filter(matches), true), "No recipe matches here.", true); hydrateImages($("#res")); } else render(); });
+  bindFilters(soft => { if (soft) { $("#res").innerHTML = results(sorted(recipes.filter(pred).filter(matches)), "No recipe matches here.", true); hydrateImages($("#res")); } else render(); });
   const cw = $("#clearWho"); if (cw) cw.onclick = () => { filter.who = ""; render(); };
 }
 /* ---------- My Kitchen (private) ---------- */
 const mcard = r => card(r).replace('href="#recipe/', 'href="#mrecipe/').replace("On Mom's handwritten page", "On the photo");
-function mineList() { return sorted(myRecipes.filter(r => (!filter.cat || r.category === filter.cat) && (!filter.q.trim() || searchScore(r, filter.q) > 0)), true); }
+function mineList() { return sorted(myRecipes.filter(r => (!filter.cat || r.category === filter.cat) && (!filter.q.trim() || searchScore(r, filter.q) > 0))); }
 function mineResults() {
   const list = mineList();
   if (mineBlocked) return `<div class="empty"><h2>Almost ready</h2><p>My Kitchen still needs a one-time setup step from Irene. After that, your recipes can be saved here.</p></div>`;
