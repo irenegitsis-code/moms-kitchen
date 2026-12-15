@@ -438,7 +438,14 @@ function toggleFav(r) {
   myFavs = next; renderShell(); refresh();
   setDoc(doc(db, "settings", favKey), { ids: next }).catch(() => toast("Couldn't save."));
 }
-function maybeAskWho() { if (familyLoaded && whoLoaded && !me() && !whoAsked) { whoAsked = true; whoAmI(); } }
+/* Mom's own Google account is recognized by itself: no "Who are you?" for her, so the Christmas greeting comes right after she signs in */
+const MOM_EMAIL = "carolyngitsis@gmail.com";
+function maybeAskWho() {
+  if (!(familyLoaded && whoLoaded && !me() && !whoAsked)) return;
+  whoAsked = true;
+  if (myEmail === MOM_EMAIL && !emailOf("Mama")) { setDoc(doc(db, "who", whoId("Mama")), { email: myEmail, at: Date.now() }).catch(() => { whoAmI(); }); return; }
+  whoAmI();
+}
 function whoAmI() {
   const free = family.members.filter(m => !emailOf(m.name));
   open(`<h2>Who are you?</h2><p class="muted">Tap your name. This is saved for good, so pick carefully. If it goes wrong, Mom can fix it.</p>
