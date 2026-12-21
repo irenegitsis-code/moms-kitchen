@@ -748,14 +748,15 @@ function mineResults() {
 }
 function viewMine() {
   if (!seesKitchens()) { location.hash = "#home"; return; }
-  const whoChips = [["", "Everyone"], ...GIRLS.map(e => [e, e === myEmail ? "Mine" : GIRL_NAME[e]])];
+  const whoChips = [["", "Everyone"], ...(isGirl() ? [[myEmail, "Mine"]] : []), ...GIRLS.filter(e => e !== myEmail).map(e => [e, GIRL_NAME[e]])];
   $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<h1>Our kitchens</h1></div>${searchBox()}</div>
   <div class="row mine-head"><p class="mine-lock">${ic("people", 18)}Lydia's, Irene's and Daphne's own recipes. Mom and the girls can see them, to get ideas from each other.</p>${isGirl() ? `<button class="btn olive" type="button" data-madd>${ic("plus", 18, 2.6)}Add a recipe</button>` : ""}</div>
-  <div class="chips scroll" id="kwho">${whoChips.map(([e, l]) => `<button class="chip" type="button" data-kwho="${e}" aria-pressed="${kitchenWho === e}">${l}</button>`).join("")}</div>
+  <div class="chips scroll who-chips" id="kwho">${whoChips.map(([e, l]) => `<button class="chip who-chip" type="button" data-kwho="${e}" aria-pressed="${kitchenWho === e}">${e ? face(member(GIRL_NAME[e]), "face who-face") : `<span class="who-all">${ic("people", 18)}</span>`}<span>${l}</span></button>`).join("")}</div>
   ${filter.cat || filter.q ? `<div class="row"><button class="btn small olive" type="button" id="clearF">${ic("close", 16, 2.6)}Show all again</button></div>` : ""}
   <div class="chips scroll" id="cats"><button class="chip" type="button" data-cat="" aria-pressed="${!filter.cat}"><span class="dot" style="background:var(--accent)"></span>All</button>${CATS.filter(c => c.k !== "Other").map(c => `<button class="chip" type="button" data-cat="${c.k}" aria-pressed="${filter.cat === c.k}"><span class="dot" style="background:${c.c}"></span>${c.k}</button>`).join("")}</div>
   <div id="res">${mineResults()}</div>`;
   bindFilters(soft => { if (soft) { $("#res").innerHTML = mineResults(); hydrateImages($("#res")); } else render(); });
+  hydrateImages($("#kwho"));
   $("#view").onclick = e => { if (e.target.closest("[data-madd]")) addDialog(true); const k = e.target.closest("[data-kwho]"); if (k) { kitchenWho = k.dataset.kwho; render(); } };
 }
 function viewMyRecipe({ id }) {
