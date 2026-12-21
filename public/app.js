@@ -193,18 +193,27 @@ const emailOf = n => whoMap[whoId(n)] || "";
 const me = () => { const m = family.members.find(x => emailOf(x.name) === myEmail); return m || null; };
 const dn = n => n === "Mama" ? "Mom" : n;
 const isBoss = () => me()?.name === "Mama";
-/* "My Kitchen": a private cookbook for the girls. Each one only ever sees her own recipes (also locked in the database rules). */
+/* "Our kitchens": Lydia, Irene and Daphne each keep their own recipes. Mom and the three girls see all of them;
+   only the owner can change or delete hers. Dad and the boys don't see this part. */
 const GIRLS = ["lydiagitsis@gmail.com", "irenegitsis@gmail.com", "daphnegitsis@gmail.com"];
+const GIRL_NAME = { "lydiagitsis@gmail.com": "Lydia", "irenegitsis@gmail.com": "Irene", "daphnegitsis@gmail.com": "Daphne" };
 const isGirl = () => GIRLS.includes(myEmail);
-let myRecipes = [], mineUnsub = null, mineBlocked = false;
+const seesKitchens = () => isGirl() || myEmail === "carolyngitsis@gmail.com";
+let myRecipes = [], otherRecipes = [], mineUnsub = null, mineBlocked = false, kitchenWho = "";
+const kitchenRecipes = () => [...myRecipes, ...otherRecipes];
+const ownerName = r => GIRL_NAME[r.owner] || "";
 function syncMine() {
   if (mineUnsub) { mineUnsub(); mineUnsub = null; }
-  myRecipes = []; mineBlocked = false;
-  if (!isGirl()) return;
-  mineUnsub = onSnapshot(query(collection(db, "mine"), where("owner", "==", myEmail)), s => {
-    mineBlocked = false; myRecipes = s.docs.map(d => ({ ...d.data(), id: d.id, mine: true })); renderShell();
-    if (["mine", "mrecipe"].includes(route().name)) render();
-  }, e => { mineBlocked = e?.code === "permission-denied"; if (["mine", "mrecipe"].includes(route().name)) render(); });
+  myRecipes = []; otherRecipes = []; mineBlocked = false;
+  if (!seesKitchens()) return;
+  const upd = () => { renderShell(); if (["mine", "mrecipe"].includes(route().name)) render(); };
+  const ownOnly = () => { if (!isGirl()) { mineBlocked = true; upd(); return; }
+    mineUnsub = onSnapshot(query(collection(db, "mine"), where("owner", "==", myEmail)), s => { mineBlocked = false; myRecipes = s.docs.map(d => ({ ...d.data(), id: d.id, mine: true })); otherRecipes = []; upd(); },
+      e => { mineBlocked = e?.code === "permission-denied"; upd(); }); };
+  mineUnsub = onSnapshot(collection(db, "mine"), s => {
+    mineBlocked = false; const all = s.docs.map(d => ({ ...d.data(), id: d.id, mine: true }));
+    myRecipes = all.filter(r => r.owner === myEmail); otherRecipes = all.filter(r => r.owner !== myEmail && GIRL_NAME[r.owner]); upd();
+  }, e => { if (e?.code === "permission-denied") { mineUnsub = null; ownOnly(); } });
 }
 const meName = () => me()?.name || "";
 const canAdd = () => !me() || me().name === "Mama";
@@ -464,12 +473,12 @@ function whoAmI() {
 /* ---------- shell ---------- */
 const NAV = [
   ["home", "Home", "home"], ["recipes", "All recipes", "book"], ["paper", "Mom's handwritten", "pen"],
-  ["web", "From the internet", "globe"], ["fav", "My favourites", "heart"], ["family", "Our family", "people"], ["lately", "Lately in the kitchen", "chat"]
+  ["web", "From the internet", "globe"], ["fav", "My favourites", "heart"], ["family", "Our family", "people"]
 ];
 function renderShell() {
   const r = route().name;
-  const counts = { recipes: recipes.length, paper: recipes.filter(x => x.source === "paper").length, web: recipes.filter(x => x.source === "web").length, fav: recipes.filter(isFav).length, mine: myRecipes.length };
-  const nav = isGirl() ? [...NAV.slice(0, 5), ["mine", "My Kitchen", "pot"], ...NAV.slice(5)] : NAV;
+  const counts = { recipes: recipes.length, paper: recipes.filter(x => x.source === "paper").length, web: recipes.filter(x => x.source === "web").length, fav: recipes.filter(isFav).length, mine: kitchenRecipes().length };
+  const nav = seesKitchens() ? [...NAV.slice(0, 5), ["mine", "Our kitchens", "pot"], ...NAV.slice(5)] : NAV;
   const cur = { mrecipe: "mine", medit: "mine", mnew: "mine" }[r] || r;
   $("#sideNav").innerHTML = nav.map(([k, label, icon]) => `<a href="#${k}" ${cur === k ? 'aria-current="page"' : ""}${k === "mine" ? ' class="mine-link"' : ""}>${ic(icon, 20)}<span>${label}</span><span class="count">${counts[k] ?? ""}</span></a>`).join("")
     + `<a href="#" id="signout">${ic("out", 20)}<span>Sign out${meName() ? ` (${esc(dn(meName()))})` : ""}</span></a>`;
@@ -477,8 +486,11 @@ function renderShell() {
   $("#sidePhoto").innerHTML = family.photo ? `<img alt="Our family" data-img="${esc(family.photo)}">` : `<span class="ph">Tap to add a family photo</span>`;
   $("#sideFaces").innerHTML = family.members.map(m => face(m)).join("");
   document.querySelectorAll(".bottom a").forEach(a => a.dataset.tab === r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  const bi = { home: "home", recipes: "book", fav: "heart", lately: "chat" };
+  /* 4th bottom tab: Our kitchens for Mom and the girls, Our family for everyone else */
+  const last = $(".bottom a[data-last]"); if (last) { const k = seesKitchens() ? "mine" : "family"; if (last.dataset.tab !== k) { last.dataset.tab = k; last.href = "#" + k; last.setAttribute("aria-label", k === "mine" ? "Our kitchens" : "Our family"); last.innerHTML = ""; } }
+  const bi = { home: "home", recipes: "book", fav: "heart", mine: "pot", family: "people" };
   document.querySelectorAll(".bottom a").forEach(a => { if (!a.innerHTML) a.innerHTML = ic(bi[a.dataset.tab]); });
+  document.querySelectorAll(".bottom a").forEach(a => (a.dataset.tab === r || ({ mrecipe: "mine", medit: "mine", mnew: "mine" }[r] === a.dataset.tab)) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   const plus = $(".bottom .plus"); if (!plus.innerHTML) plus.innerHTML = ic("plus", 26, 2.8);
   document.querySelectorAll("#side [data-action=add], .bottom .plus").forEach(b => b.hidden = !canAdd());
   $("#bottom").style.gridTemplateColumns = canAdd() ? "" : "repeat(4,minmax(0,1fr))";
@@ -581,7 +593,7 @@ const sorted = (list, abc = false) => filter.q.trim()
   : list.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
 function suggest(q, box, input) {
   const mineMode = route().name === "mine", pre = mineMode ? "#mrecipe/" : "#recipe/";
-  const hits = q.trim() ? (mineMode ? myRecipes : recipes).map(r => [searchScore(r, q), r]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).slice(0, 7).map(x => x[1]) : [];
+  const hits = q.trim() ? (mineMode ? kitchenRecipes() : recipes).map(r => [searchScore(r, q), r]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || String(a[1].title).localeCompare(String(b[1].title))).slice(0, 7).map(x => x[1]) : [];
   box.hidden = !hits.length; input.setAttribute("aria-expanded", String(!!hits.length));
   box.innerHTML = hits.map((r, i) => `<a role="option" href="${pre}${encodeURIComponent(r.id)}" data-i="${i}" style="--cat:${cat(r.category).c}">${ic("search", 17)}<span class="st">${esc(r.title || "Untitled")}</span><span class="sk">${esc(cat(r.category).k)}</span></a>`).join("");
 }
@@ -723,33 +735,37 @@ function viewList(title, pred, mode = "") {
   const cw = $("#clearWho"); if (cw) cw.onclick = () => { filter.who = ""; render(); };
 }
 /* ---------- My Kitchen (private) ---------- */
-const mcard = r => card(r).replace('href="#recipe/', 'href="#mrecipe/').replace("On Mom's handwritten page", "On the photo");
-function mineList() { return sorted(myRecipes.filter(r => (!filter.cat || r.category === filter.cat) && (!filter.q.trim() || searchScore(r, filter.q) > 0))); }
+const mcard = r => card(r).replace('href="#recipe/', 'href="#mrecipe/').replace("On Mom's handwritten page", "On the photo")
+  .replace('<div class="foot"><span class="src">', `<div class="foot"><span class="src">${r.owner === myEmail ? "My kitchen · " : ownerName(r) ? esc(ownerName(r)) + "'s kitchen · " : ""}`);
+function mineList() { return sorted(kitchenRecipes().filter(r => (!kitchenWho || r.owner === kitchenWho) && (!filter.cat || r.category === filter.cat) && (!filter.q.trim() || searchScore(r, filter.q) > 0))); }
 function mineResults() {
   const list = mineList();
-  if (mineBlocked) return `<div class="empty"><h2>Almost ready</h2><p>My Kitchen still needs a one-time setup step from Irene. After that, your recipes can be saved here.</p></div>`;
-  if (!myRecipes.length) return `<div class="empty"><h2>Your own little cookbook</h2><p>Save the recipes you love here: a photo of a recipe, a link from a website, or type it in yourself.</p><button class="btn olive" type="button" data-madd>+ Add your first recipe</button></div>`;
-  if (!list.length) return `<div class="empty"><h2>Nothing found</h2><p>No recipe of yours matches.</p></div>`;
+  if (mineBlocked) return `<div class="empty"><h2>Almost ready</h2><p>Our kitchens still need a one-time setup step from Irene.</p></div>`;
+  if (!kitchenRecipes().length && !isGirl()) return `<div class="empty"><h2>Nothing here yet</h2><p>When Lydia, Irene or Daphne save a recipe, it shows up here.</p></div>`;
+  if (!kitchenRecipes().length) return `<div class="empty"><h2>Your own little cookbook</h2><p>Save the recipes you love here: a photo of a recipe, a link from a website, or type it in yourself.</p><button class="btn olive" type="button" data-madd>+ Add your first recipe</button></div>`;
+  if (!list.length) return `<div class="empty"><h2>Nothing found</h2><p>No recipe matches here.</p></div>`;
   return `<div class="grid">${list.map(mcard).join("")}</div>`;
 }
 function viewMine() {
-  if (!isGirl()) { location.hash = "#home"; return; }
-  $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<h1>My Kitchen</h1></div>${searchBox()}</div>
-  <div class="row mine-head"><p class="mine-lock">${ic("lock", 18)}Only you can see these recipes. Not Mom, not your sisters.</p><button class="btn olive" type="button" data-madd>${ic("plus", 18, 2.6)}Add a recipe</button></div>
+  if (!seesKitchens()) { location.hash = "#home"; return; }
+  const whoChips = [["", "Everyone"], ...GIRLS.map(e => [e, e === myEmail ? "Mine" : GIRL_NAME[e]])];
+  $("#view").innerHTML = `<div class="top"><div class="hello">${menuBtn}<h1>Our kitchens</h1></div>${searchBox()}</div>
+  <div class="row mine-head"><p class="mine-lock">${ic("people", 18)}Lydia's, Irene's and Daphne's own recipes. Mom and the girls can see them, to get ideas from each other.</p>${isGirl() ? `<button class="btn olive" type="button" data-madd>${ic("plus", 18, 2.6)}Add a recipe</button>` : ""}</div>
+  <div class="chips scroll" id="kwho">${whoChips.map(([e, l]) => `<button class="chip" type="button" data-kwho="${e}" aria-pressed="${kitchenWho === e}">${l}</button>`).join("")}</div>
   ${filter.cat || filter.q ? `<div class="row"><button class="btn small olive" type="button" id="clearF">${ic("close", 16, 2.6)}Show all again</button></div>` : ""}
   <div class="chips scroll" id="cats"><button class="chip" type="button" data-cat="" aria-pressed="${!filter.cat}"><span class="dot" style="background:var(--accent)"></span>All</button>${CATS.filter(c => c.k !== "Other").map(c => `<button class="chip" type="button" data-cat="${c.k}" aria-pressed="${filter.cat === c.k}"><span class="dot" style="background:${c.c}"></span>${c.k}</button>`).join("")}</div>
   <div id="res">${mineResults()}</div>`;
   bindFilters(soft => { if (soft) { $("#res").innerHTML = mineResults(); hydrateImages($("#res")); } else render(); });
-  $("#view").onclick = e => { if (e.target.closest("[data-madd]")) addDialog(true); };
+  $("#view").onclick = e => { if (e.target.closest("[data-madd]")) addDialog(true); const k = e.target.closest("[data-kwho]"); if (k) { kitchenWho = k.dataset.kwho; render(); } };
 }
 function viewMyRecipe({ id }) {
   $("#view").onclick = null;
-  if (!isGirl()) { location.hash = "#home"; return; }
-  const r = myRecipes.find(x => x.id === id);
-  if (!r) { $("#view").innerHTML = `<div class="empty">${mineBlocked || myRecipes.length || !mineUnsub ? "" : `<div class="spin"></div>`}<h2>This recipe isn't here</h2><p><a class="btn olive" href="#mine">Back to My Kitchen</a></p></div>`; return; }
+  if (!seesKitchens()) { location.hash = "#home"; return; }
+  const r = kitchenRecipes().find(x => x.id === id), own = !!r && r.owner === myEmail;
+  if (!r) { $("#view").innerHTML = `<div class="empty">${mineBlocked || myRecipes.length || !mineUnsub ? "" : `<div class="spin"></div>`}<h2>This recipe isn't here</h2><p><a class="btn olive" href="#mine">Back to Our kitchens</a></p></div>`; return; }
   const c = cat(r.category), pages = arr(r.pages), ings = arr(r.ingredients), steps = arr(r.steps);
   if (!pages.length && recipeTab === "pages") recipeTab = "ing";
-  $("#view").innerHTML = `<div class="row rbar"><a class="btn small ghost" href="#mine">${ic("back", 18)}My Kitchen</a></div><div class="recipe">
+  $("#view").innerHTML = `<div class="row rbar"><a class="btn small ghost" href="#mine">${ic("back", 18)}Our kitchens</a></div><div class="recipe">
   <div style="display:flex;flex-direction:column;gap:18px">
     ${socialEmbed(r) ? "" : webImg(r, "rimg")}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
@@ -760,9 +776,10 @@ function viewMyRecipe({ id }) {
         <span class="fact" style="background:#e3e6d0">${ic("users", 20)}${r.servings ? "Serves " + esc(r.servings) : "–"}</span>
         <span class="fact" style="background:${c.fact}">${ic("pot", 20)}${esc(c.k)}</span>
       </div>
-      <p class="mine-lock">${ic("lock", 18)}Only you can see this recipe.</p>
+      <p class="mine-lock">${ic("pot", 18)}${own ? "From my kitchen. Mom and my sisters can see it." : `From ${esc(ownerName(r))}'s kitchen`}</p>
       ${safeUrl(r.url) ? `<a class="btn ghost small" href="${esc(r.url)}" target="_blank" rel="noopener">${ic(r.platform ? "video" : "globe", 18)}${r.platform ? "Open in " + socialName(r.platform) : "Open the website"}</a>` : ""}
-      <div class="row"><a class="btn small" href="#medit/${encodeURIComponent(r.id)}">${ic("pen", 18)}Edit</a><button class="btn small danger" id="del" type="button">${ic("trash", 18)}Delete</button></div>
+      ${own ? `<div class="row"><a class="btn small" href="#medit/${encodeURIComponent(r.id)}">${ic("pen", 18)}Edit</a><button class="btn small danger" id="del" type="button">${ic("trash", 18)}Delete</button></div>`
+        : isGirl() ? `<div class="row"><button class="btn small olive" id="copyMine" type="button">${ic("plus", 18, 2.6)}Save to my kitchen</button></div>` : ""}
     </div>
   </div>
   <div style="display:flex;flex-direction:column;gap:16px">
@@ -778,7 +795,13 @@ function viewMyRecipe({ id }) {
   $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { recipeTab = b.dataset.tab; render(); });
   const il = $("#ings"); if (il) il.onclick = e => { const li = e.target.closest("li"); if (!li) return; const k = r.id + ":" + li.dataset.k; ticked.has(k) ? ticked.delete(k) : ticked.add(k); li.classList.toggle("done"); };
   $("#view").querySelectorAll("[data-big]").forEach(b => b.onclick = async () => { const src = await loadImg(b.dataset.big); if (!okSrc(src)) return; zoomView(src); });
-  $("#del").onclick = async () => { if (await ask("Delete this recipe?", `“${r.title || "Untitled"}” will be gone from My Kitchen.`, "Delete")) { await deleteDoc(doc(db, "mine", r.id)).catch(() => toast("Couldn't delete.")); for (const p of pages) if (String(p).startsWith("m-")) deleteDoc(doc(db, "myimages", p)).catch(() => { }); location.hash = "#mine"; } };
+  const cp = $("#copyMine"); if (cp) cp.onclick = async () => {
+    const id = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const { mine, id: _i, owner: _o, created: _c, ...rest } = r;
+    try { await setDoc(doc(db, "mine", id), { ...rest, owner: myEmail, created: Date.now(), notes: [rest.notes, `From ${ownerName(r)}'s kitchen`].filter(Boolean).join("\n") }); toast(`Saved to your kitchen ♡`); location.hash = "#mrecipe/" + id; }
+    catch { toast("Couldn't save it. Please try again."); }
+  };
+  const dl = $("#del"); if (dl) dl.onclick = async () => { if (await ask("Delete this recipe?", `“${r.title || "Untitled"}” will be gone from My Kitchen.`, "Delete")) { await deleteDoc(doc(db, "mine", r.id)).catch(() => toast("Couldn't delete.")); for (const p of pages) if (String(p).startsWith("m-")) deleteDoc(doc(db, "myimages", p)).catch(() => { }); location.hash = "#mine"; } };
 }
 function viewRecipe({ id }) {
   const r = recipes.find(x => x.id === id);
@@ -1051,7 +1074,7 @@ function handleShare() {
   const go = mine => { draft = { source: "web", social: true, url: u, autoLook: true, category: "Other", pages: [], lovedBy: [], occasions: [], mine }; location.hash = mine ? "#mnew" : "#new"; render(); };
   const a = canAdd() && me(), g = isGirl();
   if (a && g) {
-    open(`<h2>Where should it go?</h2><div class="choice"><button class="add yellow" type="button" data-to="mom">${ic("book", 30)}<span><b>Mom's cookbook</b><span>The whole family sees it</span></span></button><button class="add pink" type="button" data-to="mine">${ic("lock", 30)}<span><b>My Kitchen</b><span>Only you see it</span></span></button></div><button class="btn ghost wide" type="button" id="cx">Cancel</button>`);
+    open(`<h2>Where should it go?</h2><div class="choice"><button class="add yellow" type="button" data-to="mom">${ic("book", 30)}<span><b>Mom's cookbook</b><span>The whole family sees it</span></span></button><button class="add pink" type="button" data-to="mine">${ic("pot", 30)}<span><b>My kitchen</b><span>Mom and your sisters see it</span></span></button></div><button class="btn ghost wide" type="button" id="cx">Cancel</button>`);
     $("#box").querySelectorAll("[data-to]").forEach(b => b.onclick = () => { close(); go(b.dataset.to === "mine"); }); $("#cx").onclick = close;
   } else if (a) go(false); else if (g) go(true); else toast("Only Mom can add recipes to the cookbook");
 }
@@ -1301,7 +1324,7 @@ async function scanInto(d, blobs) {
 /* ---------- add / edit ---------- */
 function addDialog(mine = false) {
   if (mine ? !isGirl() : !canAdd()) return onlyMom();
-  open(`<h2>${mine ? "Add to My Kitchen" : "Add a recipe"}</h2>${mine ? `<p class="muted" style="margin:-4px 0 4px">Only you will see it.</p>` : ""}<div class="choice">
+  open(`<h2>${mine ? "Add to my kitchen" : "Add a recipe"}</h2>${mine ? `<p class="muted" style="margin:-4px 0 4px">Mom and your sisters can see it too.</p>` : ""}<div class="choice">
     <button class="add pink" type="button" data-new="paper">${ic("camera", 30)}<span><b>Photo of a paper recipe</b><span>${mine ? "Keep the page as a photo" : "Keep the original page"}</span></span></button>
     <button class="add sky" type="button" data-new="social">${ic("video", 30)}<span><b>From TikTok or Instagram</b><span>Copy the link of the video</span></span></button>
     <button class="add sky" type="button" data-new="web">${ic("globe", 30)}<span><b>From a website</b><span>Paste the link and recipe</span></span></button>
@@ -1361,7 +1384,7 @@ function viewEdit({ name, id }) {
     <label>How to make it <small>One step per line.${d.source === "paper" ? " Optional." : ""}</small><textarea id="fSt">${esc(arr(d.steps).join("\n"))}</textarea></label>
     <label>The story behind it <small>Optional. Who taught it, when it's cooked, a memory.</small><textarea id="fStory" style="min-height:90px" placeholder="From Grandma. Always on Christmas Eve.">${esc(d.story)}</textarea></label>
     <label>${mineMode ? "My note" : "Mom's note"} <small>Optional. A tip or a change.</small><textarea id="fN" style="min-height:90px">${esc(d.notes)}</textarea></label>
-    ${mineMode ? `<p class="mine-lock">${ic("lock", 18)}Only you can see this recipe.</p>` : ""}
+    ${mineMode ? `<p class="mine-lock">${ic("pot", 18)}Mom and your sisters can see this recipe.</p>` : ""}
     <div class="row"><button class="btn olive" id="save" type="button">Save recipe</button><a class="btn ghost" href="${back}">Cancel</a></div>
   </div>`;
   const grab = () => {
@@ -1442,7 +1465,7 @@ function viewEdit({ name, id }) {
     } else if (d.cover) data.cover = d.cover;
     if (mineMode) { data.owner = myEmail; data.addedBy = meName(); data.lovedBy = []; data.fav = false; data.occasions = []; }
     busy("Saving…");
-    try { await setDoc(doc(db, mineMode ? "mine" : "recipes", id), data); unbusy(); draft = null; recipeTab = "ing"; location.hash = rbase + encodeURIComponent(id); toast(mineMode ? "Saved to My Kitchen. Only you can see it." : "Saved to the family cookbook ♡"); }
+    try { await setDoc(doc(db, mineMode ? "mine" : "recipes", id), data); unbusy(); draft = null; recipeTab = "ing"; location.hash = rbase + encodeURIComponent(id); toast(mineMode ? "Saved to your kitchen ♡" : "Saved to the family cookbook ♡"); }
     catch (e) { unbusy(); toast(e?.code === "permission-denied" ? (mineMode ? "My Kitchen isn't switched on yet. Irene needs to do the one-time setup." : "Only Mom can add or change recipes") : "Couldn't save. Check the internet and try again."); }
   };
 }
