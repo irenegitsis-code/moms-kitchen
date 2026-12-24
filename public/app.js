@@ -151,7 +151,8 @@ function showMerryChristmas() {
 }
 function maybeChristmas() {
   if (hbdShown || previewLetters || me()?.name !== "Mama" || !isInstalled() || !isChristmasTime() || !settingsLoaded) return false;
-  const key = "xmas-" + (new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear());
+  /* "-2": shown once more for 2026, because the first time was only Irene setting it up */
+  const key = "xmas-" + (new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear()) + "-2";
   if (settingsDocs[key]) return false;
   hbdShown = true; showMerryChristmas();
   setDoc(doc(db, "settings", key), { shownAt: Date.now() }).catch(() => { });
