@@ -605,7 +605,10 @@ function bindFilters(rerender) {
     const mark = () => sg.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === on));
     q.oninput = () => { filter.q = q.value; on = -1; suggest(q.value, sg, q); rerender(true); };
     q.onfocus = () => suggest(q.value, sg, q);
-    q.onblur = () => setTimeout(() => { sg.hidden = true; }, 200);
+    q.onblur = () => setTimeout(() => { sg.hidden = true; }, 350);
+    /* tapping a suggestion opens the recipe right away (before the keyboard closes and the list hides) */
+    sg.onpointerdown = e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); sg.hidden = true; q.blur(); location.hash = a.getAttribute("href"); };
+    sg.onclick = e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); sg.hidden = true; location.hash = a.getAttribute("href"); };
     q.onkeydown = e => {
       const n = sg.hidden ? 0 : sg.querySelectorAll("a").length;
       if (e.key === "ArrowDown" && n) { e.preventDefault(); on = (on + 1) % n; mark(); }
